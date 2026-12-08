@@ -13,11 +13,11 @@ R_ver()
 
 ## Core data types
 
-An R object's data type, or **mode**, defines how its values are stored in the computer. You can get an object's mode using the `typeof()` function. Note that R also has a built-in `mode()` function that will serve the same purpose with the one exception in that it will not distinguish integers from doubles.
+An R object's data type, or mode, defines how its values are stored in the computer. You can get an object's *internal* storage type using the `typeof()` function. Note that R also has a built-in `mode()` function which groups `integer` and `double` under `numeric`.
 
 ### Numeric
 
-The **numeric** data type is probably the simplest. It consists of numbers such as **integers** (e.g. `1 ,-3 ,33 ,0`) and **doubles** (e.g. `0.3, 12.4, -0.04, 1.0`). For example, to create a numeric (double) vector we can type:
+The **numeric** data type is probably the simplest. It consists of numbers such as **integers** (e.g. `1, -3 ,33 ,0`) and **doubles** (e.g. `0.3, 12.4, -0.04, 1.0`). For example, to create a numeric (double) vector we can type:
 
 ```{r}
 x <- c(1.0, -3.4, 2, 140.1)
@@ -37,7 +37,7 @@ x <- 4
 typeof(x)
 ```
 
-To force R to recognize a value as an integer add an upper case `L` to the number.
+To force R to recognize a value as an integer add an uppercase `L` to the number.
 
 ```{r}
 x <- 4L
@@ -66,7 +66,7 @@ and we choose to sum the two variables, we get:
 x + y
 ```
 
-If we repeat these same steps but instead, choose to represent the numbers `3` and `5.3` as characters we get the following error message:
+If we repeat these same steps but instead choose to represent the numbers `3` and `5.3` as characters we get the following error message:
 
 ```{r error=TRUE}
 x <- "3"
@@ -94,7 +94,7 @@ Note that in both cases, `typeof(x)` returns `r typeof(x)`. Also note that the `
 
 ## Naming R objects
 
-You can use any combination of alphanumeric characters--including dots and underscores--to name an R object. But there are a few exceptions:
+You can use any combination of alphanumeric characters, including dots and underscores, to name an R object. But there are a few exceptions:
 
 * Names cannot start with a number;
 * Names cannot have spaces;
@@ -105,12 +105,12 @@ Examples of valid names include `a`, `dat2`, `cpi_index`, `.tmp`, and even a sta
 
 Examples of invalid names include `1dat`, `dat 2` (note the space between `dat` and `2`), `df-ver2` (the dash is treated as a mathematical operator), and `Inf` (the latter  is a reserved word listed in the `?Reserved` help document).
 
-You *can* mix cases, but use upper cases with caution since some letters look very much the same in both lower and upper cases (e.g. `s` and `S`).
+You *can* mix cases, but use uppercase letters with caution since some letters look very much the same in both lower and uppercase (e.g. `s` and `S`).
 
 
 ## Derived data types
 
-We've learned that data are stored as either numeric, character or logical, but they can carry additional *attribute* information that allow these objects to be treated in special ways by certain functions in R. These attributes define an object's **class** and can be extracted from that object via the `class()` function. 
+We've learned that data are stored as either numeric, character or logical, but they can carry additional *attribute* information that allows these objects to be treated in special ways by certain functions in R. These attributes define an object's **class** and can be extracted from that object via the `class()` function. 
 
 ### Factor {#factors_xtr}
 
@@ -147,7 +147,7 @@ How can this be? Well, `a.fact` is a more complicated object than the simple obj
 attributes(a.fact)
 ```
 
-There are two attributes: `levels` and `class`. The `levels` attribute lists the three unique values in `a.fact`. The order in which these levels are listed reflect their *numeric* representation. So in essence, `a.fact` is storing each value as an integer that points to one of the three unique levels.
+There are two attributes: `levels` and `class`. The `levels` attribute lists the three unique values in `a.fact`. The order in which these levels are listed reflects their *numeric* representation. So in essence, `a.fact` is storing each value as an integer that points to one of the three unique levels.
 
 ![](img/levels1.png)
 
@@ -174,23 +174,24 @@ The unique levels of a factor, and the order in which they are stored can be ext
 levels(a.fact)
 ```
 
-Remember, the order in which the levels are displayed match their integer representation.
+Remember, the order in which the levels are displayed matches their integer representation.
 
-Note that if a class attribute is not present, the `class` function will return the object's data type (though it will not distinguish between integer and double). 
+Note that if a class attribute is not present in the object, the `class` function will return the object's data type (though it will not distinguish between integer and double). 
 
 ```{r}
+attributes(a)
 class(a)
 ```
 
-To appreciate the benefits of a factor, we'll first create a dataframe (dataframes are data tables whose structure will be covered later in this tutorial). One column will be assigned  the `a.fact` factor and another will be assigned some random numeric values.
+To appreciate the benefits of a factor, we'll first create a data frame (data frames are data tables whose structure will be covered later in this chapter). One column, `gender`, will be assigned  the `a.fact` factor and the other, `x`, will be assigned some random numeric values.
 
 ```{r}
-x      <- c(166, 47, 61, 148, 62, 123, 232, 98, 93, 110)
-dat    <- data.frame(x = x, gender = a.fact)
+x   <- c(166, 47, 61, 148, 62, 123, 232, 98, 93, 110)
+dat <- data.frame(x = x, gender = a.fact)
 dat
 ```
 
-The `gender` column is now a factor with three levels: `F`, `M` and `U`. We can use the `str()` function to view the dataframe's structure as well as its columns classes.
+The `gender` column is now a factor with three levels: `F`, `M` and `U`. We can use the `str()` function to view the data frame's structure as well as its column classes.
 
 ```{r}
 str(dat)
@@ -204,22 +205,22 @@ boxplot(x ~ gender, dat, horizontal = TRUE)
 par(OP)
 ```
 
-The tilde `~` operator is used in the plot function to split (or *condition*) the data into separate plots based on the factor `gender`.
-
-Factors will prove to be quite useful in many analytical and graphical procedures as we'll see in subsequent sections.
+The plotting operation, as shown here, could have been performed using a `character` column type instead of a `factor` column type but, as will be shown in the following sub-sections, a `factor` representation of a column offers some useful features
 
 #### Rearranging level order
 
-A factor will define a hierarchy for its levels. When we invoked the `levels` function in the last example, you may have noted that the levels output were ordered `F`, `M` and`U`--this is the level hierarchy defined for `gender` (i.e. `F`>`M`>`U` ). This means that regardless of the order in which the factors appear in a table, anytime a plot or operation is conditioned by the factor, the grouped elements will appear in the order defined by the levels' hierarchy. When we created the boxplot from our `dat` object, the plotting function ordered the boxplot (bottom to top) following `gender`'s level hierarchy (i.e. `F` first, then `M`, then `U`). 
+A factor defines a **hierarchy** for its levels. When we invoked the `levels` function in the last example, you may have noted that the levels output were ordered `F`, `M` and `U`--this is the level hierarchy defined for `gender` (i.e. `F` > `M` > `U` ). This means that regardless of the order in which the factors appear in a table, anytime a plot or operation is conditioned by the factor, the grouped elements will appear in the order defined by the levels' hierarchy. When we created the boxplot from our `dat` object, the plotting function ordered the boxplot (bottom to top) following `gender`'s level hierarchy (i.e. `F` first, then `M`, then `U`). 
 
 If we wanted the boxplots to be plotted in a different order (i.e. `U` first followed by `F` then `M`) we would need to modify the `gender` column by recreating the factor object as follows:
 
 ```{r}
-dat$gender <- factor(dat$gender, levels=c("U","F","M"))
+dat$gender <- factor(dat$gender, levels = c("U", "F", "M"))
 str(dat)
 ```
 
-The `factor` function is given the original factor values (`dat$gender`) but is also given the levels in the new order in which they are to appear(`levels=c("U","F","M")`). Now, if we recreate the boxplot, the plot order (plotted from bottom to top) will reflect the new level hierarchy.
+The `factor` function is given the original factor values (`dat$gender`) but is also given the levels in the new order in which they are to appear (`levels = c("U", "F", "M")`). 
+
+Now, if we recreate the boxplot, the plot order on the y-axis (plotted from bottom to top) will reflect the new level hierarchy.
 
 
 ```{r fig.width = 4, fig.height=2.5,echo=2}
@@ -230,22 +231,20 @@ par(OP)
 
 #### Subsetting table by level and dropping levels
 
-In this example, we can subset the table by level using the subset function. For example, to subset the values associated with `F` and `M`, type:
+In this next example, *we subset the table by level* using the `subset` function. For example, to subset the rows associated with a `gender` value of `F` and `M`, we type:
 
 ```{r}
 dat.f <- subset(dat, gender == "F" | gender == "M")
 dat.f
 ```
 
-The double equality sign `==` differs from the single equality sign `=` in that the former asses a condition: it checks if the variable to the left of `==` equals the variable to the right.
-
-However, if you display the levels associated with this new dataframe, you'll still see the level `U` even though it no longer exists in the `gender` column.
+If you display the levels associated with this new data frame, you will still see level `U` even though it is no longer present in the `gender` column.
 
 ```{r}
 levels(dat.f$gender)
 ```
 
-This can be a nuisance when plotting the data subset.
+Even though no records are available for `U`, the plot function allocates a slot for that level.
 
 ```{r fig.width = 4, fig.height=2.5,echo=2}
 OP <- par( mar=c(2,2,0,0))
@@ -253,7 +252,9 @@ boxplot(x ~ gender, dat.f, horizontal = TRUE)
 par(OP)
 ```
 
-Even though no records are available for `U`, the plot function allocates a slot for that level. To resolve this, we can use the `droplevels` function to remove all unused levels.
+This can be a useful feature if you want to show absence of data for one or many grouping variables. 
+
+However, if you wish to omit defined levels that do not appear in the factor's data values, you can use the `droplevels` function to remove all unused levels.
 
 ```{r}
 dat.f$gender <- droplevels(dat.f$gender)
@@ -272,23 +273,27 @@ Date values are stored as numbers. But to be properly interpreted as a date obje
 
 ## NA and NULL
 
-You will find that many data files contain missing or unknown  values. It may be tempting to assign these missing or unknown values a `0` but doing so can lead to many undesirable results when analyzing the data. R has two placeholders for such elements: `NA` and `NULL`.
+You will find that many data files contain missing or unknown  values. It may be tempting to assign these missing or unknown values a `0`, but doing so can lead to many undesirable results when analyzing the data. R has two placeholders for such elements: `NA` and `NULL`.
 
-For example, let's say that we made four measurements where the second measurement was not available but we wanted that missing value to be recorded in our table, we would encode that missing value as follows:
+For example, let's say that we made four measurements where the second measurement was not available, but we wanted that missing value to be recorded in our table. We would encode that missing value as `NA`:
 
 ```{r}
 x <- c(23, NA, 1.2, 5)
+x
 ```
 
-`NA` (Not Available) is a missing value indicator. It suggests that *a* value should be present but is unknown.
+`NA` (*Not Available*) is a missing value indicator. It suggests that *a* value should be present but is unknown.
 
-The `NULL` object also represents missing values but its interpretation is slightly  different in that it suggests that the value does not exist or that it's not measurable. 
+The `NULL` value also represents missing values but its interpretation is different in that it suggests that the value does not exist or that it's not measurable. 
 
 ```{r}
 y <- c(23, NULL, 1.2, 5)
+y
 ```
 
-The difference between `NA` and `NULL` may seem subtle, but their interpretation in some functions can lead to different outcomes. For example, when computing the mean of `x`, R returns an `NA` value:
+Here, `NULL` is dropped, making `y` a three element vector.
+
+Interpretation of `NA` and `NULL` by some functions can lead to different outcomes. For example, when computing the mean of `x`, R returns an `NA` value:
 
 ```{r}
 mean(x)
@@ -296,13 +301,13 @@ mean(x)
 
 This serves as a check to remind the user that one of the elements is missing. This can be overcome by setting the `na.rm` parameter to `TRUE` as in `mean(x, na.rm=TRUE)` in which case R ignores the missing value.
 
-A `NULL` object, on the other hand, is treated differently. Since `NULL` implies that a value *should not* be present, R no longer feels the need to treat such element as questionable and allows the mean value to be computed:
+A `NULL` object, on the other hand, is treated differently. Since `NULL` implies that a value *should not* be present, R no longer feels the need to treat such an element as questionable and allows the mean value to be computed:
 
 ```{r}
 mean(y)
 ```
 
-It's more common to find data tables with missing elements populated with `NA`'s than `NULL`'s so unless you have a specific reason to use `NULL` as a missing value placeholder, use `NA` instead.
+It's more common to find data tables with missing elements populated with `NA`s than `NULL`s so unless you have a specific reason to use `NULL` as a missing value placeholder, use `NA` instead.
 
 #### NA data types
 
@@ -333,20 +338,18 @@ typeof(NA_character_)
 typeof(NA_integer_)
 ```
 
-The distinction between `NA` types can be important in certain settings. Examples of these will be highlighted in [section 9.3](dplyr.html#conditional-statements).
-
 ## Data structures
 
-Most datasets we work with consist of batches of values such as a table of temperature values or a list of survey results. These batches are stored in R in one of several *data structures*. These include **(atomic) vectors**, **matrices**, **data frames** and **lists**.
+Most datasets we work with consist of batches of values such as a table of temperature values or a list of survey results. These batches are stored in R in one of several **data structures**. These include **(atomic) vectors**, **matrices**, **data frames** and **lists**.
 
 ![](img/data_structures.png)
 
 ### (Atomic) Vectors
 
-The **atomic vector** (or **vector** for short) is the simplest data structure in R which consists of an ordered set of values of the same type and or class (e.g. numeric, character, date, etc...). A vector can be created using the *combine* function `c()` as in
+The **atomic vector** (or **vector** for short) is the simplest data structure in R which consists of an ordered set of values of the same type and/or class (e.g. numeric, character, date, etc...). A vector can be created using the *combine* function `c()` as in
 
 ```{r}
-x <- c(674 , 4186 , 5308 , 5083 , 6140 , 6381)
+x <- c(674 ,4186 ,5308 ,5083 ,6140 ,6381)
 x
 ```
 
@@ -356,7 +359,7 @@ A vector object is an indexable collection of values which allows one to access 
 x[3]
 ```
 
-You can also select a subset of elements by index values using the combine function `c()`.
+To select multiple elements by index values, use the combine function `c()`.
 
 ```{r}
 x[c(1,3,4)]
@@ -368,7 +371,7 @@ Or, if you are interested in a range of indexed values such as index 2 through 4
 x[2:4]
 ```
 
-You can also assign new values to a specific index. For example, we can replace the second value in vector `x` with `0`.
+You can also **assign** a new value to a specific index number. For example, to replace the second value in vector `x` with `0`, type:
 
 ```{r}
 x[2] <- 0
@@ -403,14 +406,14 @@ typeof(x)
 
 ### Matrices and arrays
 
-Matrices in R can be thought of as vectors indexed using *two* indices instead of one. For example, the following line of code creates a 3 by 3 matrix of randomly generated values. The parameters `nrow` and `ncol` define the matrix dimension and the function `runif()` generates the nine random numbers that populate this matrix.
+In R, matrices can be thought of as vectors consisting of *two* indices instead of one. For example, the following line of code creates a 3 by 3 matrix of randomly generated values. The parameters `nrow` and `ncol` define the matrix dimensions and the function `runif()` generates the nine random numbers that populate this matrix.
 
 ```{r}
 m <- matrix(runif(9,0,10), nrow = 3, ncol = 3)
 m
 ```
 
-If a higher dimension vector is desired, then use the `array()` function to generate the n-dimensional object. A 3x3x3 array can be created as follows:
+If a higher dimension vector is desired, then use the `array()` function to generate the n-dimensional object. For example, a 3x3x3 array can be created as follows:
 
 ```{r}
 m <- array(runif(27,0,10), c(3,3,3))
@@ -424,7 +427,7 @@ Matrices and arrays can store numeric or character data types, but they cannot s
 matrix(c("a","b",2,4), nrow=2)
 ```
 
-but the value `2` and `4` are no longer treated as numeric values but as character values instead.
+but the values `2` and `4` are no longer treated as numeric values but as character values instead.
 
 ### Data frames
 
@@ -439,13 +442,13 @@ dat    <- data.frame(name, value1, value2)
 dat
 ```
 
-To view each column's data type use the structure `str` function.
+To view each column's data type, use the structure `str` function.
 
 ```{r}
 str(dat)
 ```
 
-You'll notice that the `value1` and `value2` columns are stored as `numeric` (i.e. as doubles) and not as `integer`. There is some inconsistency in R's characterization of data type. Here, `numeric` represents double whereas an integer datatype would display `integer`. For example: 
+You'll notice that the `value1` and `value2` columns are labeled as `numeric`. There is some inconsistency in R's characterization of data type. Here, `numeric` represents *double* whereas an integer datatype would display `integer`. For example: 
 
 
 ```{r}
@@ -472,7 +475,7 @@ or, if you wish to list the third row for all columns, leave the second index bl
 dat[ 3 , ]
 ```
 
-You can also reference columns by their names if you append the `$` character to the dataframe object name. For example, to list the values in the column named `value2`, type:
+You can also reference columns by their names if you append the `$` character to the data frame object name. For example, to list the values in the column named `value2`, type:
 
 ```{r}
 dat$value2
@@ -484,31 +487,31 @@ Dataframes also have attributes:
 attributes(dat)
 ```
 
-It's class is `data.frame`. The `names` attribute lists the column names and can be extracted using the `names` function.
+`dat`'s class is `data.frame`. The `names` attribute lists the column names and can be extracted using the `names` function.
 
 ```{r}
 names(dat)
 ```
 
-The dataframe also has a `row.names` attribute. Since we did not explicitly define row names, R simply  assigned the row number as row names. You can extract the row names using the `rownames` function.
+The data frame also has a `row.names` attribute. Since we did not explicitly define row names, R simply  assigned the row number as row names. You can extract the row names using the `rownames` function.
 
 ```{r}
 rownames(dat)
 ```
 
-Finally, to get the dimensions of a dataframe (or a matrix), use the `dim()` function.
+Finally, to extract dimensions of a data frame, use the `dim()` function.
 
 ```{r}
 dim(dat)
 ```
 
-The first value returned by the function represents the number of rows (`r dim(dat)[1]` rows), the second value returned by the function represents the number of columns (`r dim(dat)[2]` columns).
+The first value returned by the function represents the number of rows (`r dim(dat)[1]` rows) and the second value represents the number of columns (`r dim(dat)[2]` columns).
 
 ### Lists
 
-A **list** is an ordered set of components stored in a 1D vector.  In fact, it's another kind of vector called a **recursive vector**  where each vector element can be of different data type and *structure*.  This implies that each element of a list can hold complex objects such as matrices, data frames and other list objects too! Think of a list as a single column spreadsheet where each cell stores anything from a number, to a three paragraph sentence, to a five column table. 
+A **list** is an ordered set of components stored in a 1D vector.  In fact, it's another kind of vector called a **recursive vector**  where each vector element can be of different data types and *structures*.  This implies that each element of a list can hold complex objects such as matrices, data frames and other list objects too! Think of a list as a single column spreadsheet where each cell stores anything from a number, to a three-paragraph sentence, to a five-column table. 
 
-A list is constructed using the `list()` function. For example, the following list consists of 3 components: a two-column data frame (tagged as component `A`), a two element logical vector (tagged as component `B`) and a three element character vector (tagged as component `D`).
+A list is constructed using the `list()` function. For example, the following list consists of 3 components: a two-column data frame (tagged as component `A`), a two-element logical vector (tagged as component `B`) and a three-element character vector (tagged as component `D`).
 
 ```{r}
 A <- data.frame(
@@ -545,7 +548,7 @@ class(lst[[1]])
 class(lst[1])
 ```
 
-To list the names for each component in a list use the `names()` function:
+To extract each component's name, use the `names()` function:
 
 ```{r}
 names(lst)
@@ -571,13 +574,15 @@ names(lst.notags)
 
 It's usually good practice to assign names to components as these can provide meaningful descriptions of each component.
 
-You'll find that many functions in R return list objects such as the linear regression model function `lm`. For example, run a regression analysis for vector elements `x` and `y` (in data frame `A`) and save the output of the regression analysis to an object called `M`:
+You'll find that many functions in R return list objects such as the linear regression model function `lm`. 
+
+For example, running a regression analysis with elements `x` and `y` of data frame `A`, and saving the output to an object called `M`, we get:
 
 ```{r}
 M <- lm( y ~ x, A)
 ```
 
-Now let's verify `M`'s data structure. The following shows just the first few lines of the output.
+`M`'s data structure looks like the following (just the first few lines are shown):
 
 ```{r eval=FALSE}
 str(M)
@@ -588,13 +593,15 @@ str(M, list.len = 1)
 cat("...")
 ```
 
-The contents of the regression model object `M` consists of `r length(M)` components which include various diagnostic statistics, regression coefficients, and residuals. Let's extract each component's name:
+The contents of the regression model object `M` consist of `r length(M)` components which include various diagnostic statistics, regression coefficients, and residuals. 
+
+Fortunately, the regression function assigns descriptive names to each of its components, making it easier to figure out what these components store. 
 
 ```{r}
 names(M)
 ```
 
-Fortunately, the regression function assigns descriptive names to each of its components making it easier to figure out what most of these components represent. For example, it's clear that the `residuals` component stores the residual values from the regression model.
+For example, it's clear that the `residuals` component stores the residual values from the regression model.
 
 ```{r}
 M$residuals
@@ -606,13 +613,13 @@ The `M` list is more complex than the simple list `lst` we created earlier. In a
 str(M$qr)
 ```
 
-So, if we want to access the element `rank` in the component `qr` of list `M`, we can type:
+If we want to access the element `rank` in the component `qr` of list `M`, we can type:
 
 ```{r}
 M$qr$rank
 ```
 
-If we want to access `rank` using indices instead, and noting that `qr` is  the 7^th^ component in list `M` and that `rank` is the 5th element in list `qr` we type:
+If we want to access `rank` using indices instead, and noting that `qr` is  the 7^th^ component in list `M`, and that `rank` is the 5th element in list `qr` we type:
 
 ```{r}
 M[[7]][[5]]
@@ -622,37 +629,37 @@ This should illustrate the value in assigning names to list components; not only
 
 ## Coercing data from one type to another
 
-Data can be coerced from one type to another. For example, to coerce the following vector object from character to numeric, use the `as.numeric()` function.
+Data can be coerced from one type to another. For example, to coerce `y.c` from character to numeric, use the `as.numeric()` function.
 
 ```{r}
-y   <- c("23.8", "6", "100.01","6")
-y.c <- as.numeric(y)
-y.c
+y.c <- c("23.8", "6", "100.01","6")
+y <- as.numeric(y.c)
+y
 ```
 
-The `as.numeric` function forces the vector to a double (you could have also used the `as.double` function). If you convert `y` to an integer, R will remove all fractional parts of the number.
+The `as.numeric` function forces the vector to a double (you could have also used the `as.double` function). If you convert `y.c` to an integer, R will remove all fractional parts of the number.
 
 ```{r}
-as.integer(y)
+as.integer(y.c)
 ```
 
 To convert a number to a character use `as.character()`.
 
 ```{r}
-numchar <- as.character(y.c)
+numchar <- as.character(y)
 numchar
 ```
 
 You can also coerce a number or character to a factor.
 
 ```{r}
-numfac <- as.factor(y)
+numfac <- as.factor(y) 
 numfac
-charfac <- as.factor(y.c)
+charfac <- as.factor(y.c) 
 charfac
 ```
 
-There are many other coercion functions in R, a summary of some the most common ones we'll be using in this course follows:
+A list of frequently used coercion functions in this course are listed below:
 
 +-----------------------------+-------------------------+
 |as.character()               | Convert to character    |
@@ -669,29 +676,32 @@ There are many other coercion functions in R, a summary of some the most common 
 
 ### A word of caution when converting from factors 
 
-If you need to coerce a factor whose levels represent characters to a `character` data type, use the `as.character()` function.
+If you need to coerce a `factor`, whose levels represent characters, to a `character` data type, use the `as.character()` function.
 
 ```{r}
 char <- as.character(charfac)
+char
 class(char)
 ```
 
-Numbers stored as factors can also be coerced back to numbers, but be careful, the following will not produce the expected output:
+Numbers stored as factors can also be coerced back to numbers, but be careful; the following will not produce the expected output:
 
 ```{r}
 num <- as.numeric(numfac)
 num
 ```
 
-The output does not look like a numeric representation of the original elements in `y`. Instead it lists the integers that *point* to the set of unique **levels** (see the earlier section on [factors](#factors_xtr)). To see the *unique* levels in `numfac`, type:
+The output does not look like a numeric representation of the original elements in `y`. Instead it lists the integers that *point* to the set of unique **levels** (see the earlier section on [factors](#factors_xtr)). 
+
+The *unique* levels in `numfac` are:
 
 ```{r}
 levels(numfac)
 ```
 
-There are three unique values in our vector. Recall that the order in which the levels appear in the above output represents the ordered *pointer* values. So `1` points to level `100.01`, `2` points to level `23.8`, and `3` points to level `6`. 
+Recall that the order in which the levels appear in the above output represents the ordered *pointer* values. So `1` points to level `6`, `2` points to level `23.8`, and `3` points to level `100.01`. 
 
-So, to extract the actual values (and not the pointers), you must first convert the factor to character before converting to a numeric vector.
+To extract the actual values (and not the pointers), you must first convert the factor to character before converting to a numeric vector.
 
 ```{r}
 num <- as.numeric(as.character(numfac))
@@ -701,7 +711,7 @@ num
 
 ## Adding metadata to objects
 
-Earlier, you were introduced to object attributes. Attributes can be thought of as ancillary information attached to a data object's header. In other words, it is not part of the set of values stored in the object. If one or more attributes is/are present in the data object, they can be revealed using the `attributes` command. We already explored the attributes associated with a `factor` object. For example. `a.fact` has two attributes: `levels` and `class`.
+Earlier, you were introduced to object attributes. Attributes can be thought of as ancillary information attached to a data object. In other words, it is not part of the set of values stored in the object. If one or more attributes are present in the data object, they can be revealed using the `attributes` command. We already explored the attributes associated with a `factor` object. For example, `a.fact` has two attributes: `levels` and `class`.
 
 
 ```{r}
@@ -716,33 +726,33 @@ attributes(a)
 
 You can create your own attribute name, but it's best to avoid attribute names commonly used in R such as `class`, `dim`, `dimnames`, `names`, `row.names`. 
 
-An object's attribute is usually a part of a data object that a user does not need to explictly deal with, but it can be leveraged to store metadata (data documentation). R  has a reserved attribute name, `comment`, that can be used for this purpose. You can add this attribute using the `attr` function.
+An object's attribute can be leveraged to store metadata (data documentation). R  has a reserved attribute name, `comment`, that can be used for this purpose. You can add this attribute using the `attr` function.
 
 ```{r}
-attr(a, "comment")  <- "a batch of character values"
+attr(a, "comment")  <- "A batch of character values"
 ```
 
 Note that R has a special function for the comment attribute which can be used to extract the comment attribute value.
 
 
 ```{r}
-comment(a) 
+comment(a)  
 ```
 
 You can also use the `comment` function to set the comment value.
 
 ```{r}
-comment(a) <- "comment added using the comment function"
+comment(a) <- "Comment added using the comment() function"
 comment(a) 
 ```
 
-You can, of course, create your own attribute. For example, to create an attribute named `dim.units` and assigning it the value `"meters"` to the object `y.c` created earlier in this tutorial, type:
+You can, of course, create your own attribute. For example, to create an attribute named `dim.units` with the value `"meters"` on the object `y` created earlier in this section, type:
 
 ```{r}
-attr(y.c, "dim.units") <-  "meters"
+attr(y, "dim.units") <-  "meters"
 ```
 
 
-Note that many R packages will also implement their own set of attribute names. So you should familiarize yourself with the packages used in a worklfow before defining your own attribute name.
+Note that many R packages implement their own set of attribute names. Therefore, you should familiarize yourself with the packages used in a workflow before defining your own attribute names.
 
 
