@@ -13,22 +13,18 @@ pkg_ver(c("lubridate", "stringr"))
 
 Date values can be represented in tables as numbers or characters. But to be properly interpreted by R as dates, date values should be converted to an R `Date` object class or a `POSIXct`/`POSIXt` object class. R provides many facilities to convert and manipulate dates and times, but a package called `lubridate` makes working with dates/times much easier.
 
-&nbsp;
-
 ## Creating date/time objects
-
-&nbsp;&nbsp;
 
 ### From complete date strings
 
-You can convert many representations of date and time to date objects. For example, let's create a vector of dates represented as month/day/year character strings,
+You can convert many different representations of date and time to date objects. For example, to create a vector of dates represented as month/day/year character strings:
 
 ```{r}
 x <- c("06/23/2013", "06/30/2013", "07/12/2014")
 class(x)
 ```
 
-At this point, R treats the vector `x` as characters. To force R to interpret these as dates, use `lubridate`'s `mdy` function. `mdy` will convert date strings where the date elements are ordered as month, day and year.
+At this point, R treats the vector `x` as characters. To have R interpret these as dates, use `lubridate`'s `mdy` function. `mdy` will convert date strings where the date elements are ordered as month, day and year.
 
 ```{r}
 library(lubridate)
@@ -37,13 +33,6 @@ class(x.date)
 ```
 
 Note that using the `mode` or `typeof` functions will not help us determine if the object is an R *date* object. This is because a date is stored as a `numeric` (double) internally. Use the `class` function instead as shown in the above code chunk. 
-
-If you need to specify the time zone, add the parameter `tz=`. For example, to specify *Eastern Standard Time*, type:
-
-```{r}
-x.date <- mdy(x, tz="EST")
-x.date
-```
 
 The `mdy` function can read in date formats that use different delimiters so that `mdy("06/23/2013")`, `mdy("06-23-2013")` and `mdy("06.23.2013")` are parsed exactly the same so long as the order remains month/day/year.
 
@@ -57,21 +46,21 @@ Functions  |  Date Format
 `ym()`     | year-month
 `my()`     | month-year
 
-If your data contains both date *and* time in a "month/day/year hour:minutes:seconds" format use the `mdy_hms` function.
+If your data contains both date *and* time in a "month/day/year hours:minutes:seconds" format, use the `mdy_hms` function.
 
 ```{r}
 x <- c("06/23/2013 03:45:23", "07/30/2013 14:23:00", "08/12/2014 18:01:59")
-x.date <- mdy_hms(x, tz="EST")
+x.date <- mdy_hms(x)
 x.date
 ```
 
-The characters `_h`, `_hm` or `_hms` can be appended to any of the four date function names described earlier to accommodate time formats. A few examples follow:
+The characters `_h`, `_hm` or `_hms` can be appended to any of the four full date function names (`mdy`, `dmy`, `ymd`, `ydm`). A few examples follow:
 
 ```{r}
-mdy_h("6/23/2013 3", tz="EST") 
-dmy_hm("23/6/2013 3:15", tz="EST")
-ymd_hms("2013/06/23 3:15:7", tz="EST")
-```
+mdy_h("6/23/2013 3")           # Adds hour
+dmy_hm("23/6/2013 3:15")       # Adds hour and minute
+ymd_hms("2013/06/23 3:15:7")   # Adds hour, minute and second
+``` 
 
 Note that adding a time element to the date object will  create `POSIXct` and `POSIXt` object classes instead of `Date` object classes.
 
@@ -79,13 +68,7 @@ Note that adding a time element to the date object will  create `POSIXct` and `P
 class(x.date)
 ```
 
-Also, if a timezone is not explicitly defined for a time based date, the function assigns `UTC` ( Universal Coordinated Time).
-
-```{r}
-dmy_hm("23/6/2013 3:15")
-```
-
-`lubridate` has functions that will create *time* objects that are of `period` class. For example, the following will generate a `period` object from the string `"3:15"`.
+`lubridate` has functions that will create *time* objects only that are of `period` class. For example, the following will generate a `period` object from the string `"3:15"`.
 
 ```{r}
 hm("3:15")
@@ -97,21 +80,30 @@ Functions  |  Date Format
 -----------|--------------
 `hm()`     | hour : minute
 `hms()`    | hour : minute : second
-`ms ()`    | minute : second
+`ms()`     | minute : second
 
 
 ### Setting and modifying timezones
 
-R does not maintain its own list of timezone names, instead, it relies on the operating system's naming convention. To list the supported timezone names for your particular R environment, type:
+If a timezone is not explicitly defined for a time-based date object, the function assigns `UTC` timezone (Coordinated Universal Time).
+
+R does not maintain its own list of timezone names; instead, it relies on the operating system's naming convention. To list the supported timezone names for your particular R environment, type:
 
 ```{r eval=FALSE}
 OlsonNames()
 ```
 
-For example, to select Daylight Savings Time type `tz = "EST5EDT"`.
+
+::: {.callout-note}
+
+While legacy abbreviations and names like `"EST"`, `"EST5EDT"`, and `"US/Alaska"` still resolve on many systems, everyday abbreviations can be ambiguous internationally--for example, `"EST"` (Eastern Standard Time) is also used in Australia and Canada. To avoid this ambiguity, R uses the international standard [IANA time zones](https://www.iana.org/time-zones), which follow a `{area}/{location}` naming scheme (typically `{continent}/{city}` or `{ocean}/{city}`), such as `"America/New_York"`, `"America/Anchorage"`, `"Europe/Paris"`, or `"Pacific/Auckland"`. Cities are used rather than countries or states because the IANA database tracks historical rule changes over decades (for instance, `"America/New_York"` and `"America/Detroit"` are distinct because Michigan did not observe Daylight Saving Time from 1969 to 1972). You can check R's current default time zone on your computer with `Sys.timezone()`.
+
+:::
+
+For example, to assign US Eastern time (which automatically accounts for Daylight Saving Time) to `x`, type `tz = "America/New_York"`.
 
 ```{r}
-x.date <- mdy_hms(x, tz="EST5EDT")
+x.date <- mdy_hms(x, tz = "America/New_York")
 x.date
 ```
 
@@ -120,31 +112,33 @@ x.date
 class(x.date)
 ```
 
-If you need to convert the day/time to another timezone, use `lubridate`'s `with_tz()` function. For example, to convert `x.date` from it's current `EST5DST` timezone to the `US/Alaska` time zone, type:
+Note that adding a timezone creates a `POSIXct` object from a `Date` object because the latter does not store time zones.
+
+If you need to convert the day/time to another timezone, use `lubridate`'s `with_tz()` function. For example, to convert `x.date` from its current `America/New_York` timezone to the `America/Anchorage` time zone, type:
 
 ```{r}
-with_tz(x.date, tzone = "US/Alaska") 
+with_tz(x.date, tzone = "America/Anchorage") 
 ```
 
-Note that the `with_tz` function will change the timestamp to reflect the new time zone. If you simply want to change the time zone definition and not the timestamp, use the `tz()` function.
+Note that the `with_tz` function *changes* the timestamp to reflect the new time zone. If you simply want to change the time zone **definition** and not the timestamp, use the `tz()` function.
 
 ```{r}
-tz(x.date) <- "US/Alaska"
+tz(x.date) <- "America/Anchorage"
 x.date
 ```
 
 ### From separate date elements
 
-If your data table splits the date elements into separate vector objects or columns, use the `paste` function to combine the elements into a single date string before passing it to one of the `lubridate` functions. Let's look at an example:
+If your data table splits the date elements into separate vector objects or columns, use the `paste` function to combine the elements into a single date string before passing it to one of the `lubridate` functions. For example:
 
 ```{r}
-dat1 <- read.csv("http://mgimond.github.io/ES218/Data/CO2.csv")
+dat1 <- read.csv("https://mgimond.github.io/ES218/Data/CO2.csv")
 head(dat1)
 ```
 
 The CO2 dataset has the date split across two columns: `Year` and `Month` (both stored as integers). You can combine the columns into a character string using the `paste` function. For example, if we want to create a "Year-Month" string as in `1959 10`, we can type:
 
-```{r eval=FALSE}
+```{r eval = FALSE}
 paste(dat1$Year, dat1$Month)
 ```
 
@@ -171,7 +165,7 @@ dat1$Date <- ym(paste(dat1$Year, dat1$Month))
 head(dat1)
 ```
 
-Note that the date object is formatted as *Year-Month-Day* in the output--this is R's default date format.
+Note that the date object is formatted as *Year-Month-Day* in the output; this is R's default date format.
 
 To confirm that the `Date` column is indeed formatted as a date object, type:
 
@@ -179,7 +173,7 @@ To confirm that the `Date` column is indeed formatted as a date object, type:
 str(dat1)
 ```
 
-or you could type,
+Or, you could type:
 
 ```{r}
 class(dat1$Date)
@@ -195,7 +189,7 @@ Note that because we did not add a *timezone* or a *time* component to the date 
 
 ### Padding time values
 
-The lubridate functions may expect the time values to consist of a specific number of characters if a delimiter such as `:` is not present to split the time elements. For example, the following will not generate a valide date/time object: 
+The `lubridate` functions may expect the time values to consist of a specific number of characters if a delimiter such as `:` is not present to split the time elements. For example, the following will not generate a valid date/time object: 
 
 ```{r}   
 hrmin <- 712           # Time 7:12
@@ -203,15 +197,13 @@ date  <- "2018/03/17"  # Date
 ymd_hm(paste(date, hrmin))
 ```
 
-One solution is to *pad* the time element with 0's to complete a four character vector (or a six character vector if seconds are part of the time element). We can use the `str_pad` function from the `stringr` package to pad the time object (the `stringr` package is covered [in chapter 6](strings.html)).
+One solution is to *pad* the time element with '0's to complete a four-character string (or a six-character string if seconds are part of the time element). We can use the `str_pad` function from the `stringr` package to pad the time object (the `stringr` package is covered [in chapter 6](strings.html)).
 
 ```{r}
 library(stringr)
-ymd_hm(paste(date, str_pad(hrmin, width=4, pad="0")))
+ymd_hm(paste(date, str_pad(hrmin, width = 4, pad = "0")))
 ```
-
-
-
+ 
 ## Extracting date information
 
 If you want to extract the day of the week from a date vector, use the `wday` function. 
@@ -220,13 +212,13 @@ If you want to extract the day of the week from a date vector, use the `wday` fu
 wday(x.date) 
 ```
 
-If you want the day of the week displayed as its three letter designation, add the `label=TRUE` parameter.
+If you want the day of the week displayed as its three-letter designation, add the `label = TRUE` parameter.
 
 ```{r}
-wday(x.date, label=TRUE) 
+wday(x.date, label = TRUE) 
 ```
 
-You'll note that the function returns a `factor` object with seven levels--one for each day of the week (`r levels(lubridate::wday(x.date, label = TRUE))`)--as well as the level hierarchy which will dictate the order in which values will be displayed if grouped by this factor. The levels are not necessarily reflected in the vector elements (only `r unique(lubridate::wday(x.date, label=TRUE))` are present), but the levels are there if we were ever to add additional day elements to this vector.
+You'll note that the function returns a `factor` object with seven levels--one for each day of the week (`r levels(lubridate::wday(x.date, label = TRUE))`)--as well as the level hierarchy which will dictate the order in which values will be displayed if grouped by this factor. The levels are not necessarily reflected in the vector elements (only `r unique(lubridate::wday(x.date, label = TRUE))` are present), but the levels are there if we were ever to add additional day elements to this vector.
 
 The following table lists `lubridate` functions that extract different elements of a date object.
 
@@ -242,27 +234,34 @@ Functions        |  Extracted element
 `tz()`           | Time zone
 
 
-The `month()` and `wday()` have a `label` option that will output the values as text and not number. For example:
+The `month()` and `wday()` have a `label` option that will output the values as text and not numbers. For example:
 
 ```{r}
-month(x.date, label=TRUE)
+month(x.date, label = TRUE)
 ```
 
-Note that the names are stored as factors. This may prove useful in that the names will be sorted in chronological order in the factor's level.
+Note that the names are stored as factors. This may prove useful in that the names will be sorted in chronological order in the factor's levels.
 
 To get the full name, set the abbreviation parameter, `abbr`, to `FALSE`. 
 
 ```{r}
-month(x.date, label=TRUE, abbr = FALSE)
+month(x.date, label = TRUE, abbr = FALSE)
 ```
 
 ## Operating on dates
 
-You can apply certain operations to dates as you would to numbers. For example, to list the number of days between the first and third elements of the vector `x.date` type the following:
+You can apply certain operations to dates as you would to numbers. For example, to list the number of days between the first and third elements of the vector `x.date`, type the following:
 
 ```{r}
+# Recreate the date object
+x <- c("06/23/2013 03:45:23", "07/30/2013 14:23:00", "08/12/2014 18:01:59")
+x.date <- mdy_hms(x, tz = "EST") 
+
+# List the number of days between the first and third elements
 (x.date[3] - x.date[1]) / ddays()
 ```
+
+**Durations** (`ddays()`, `dweeks()`, `dyears()`) represent an exact number of seconds (physical time), converting larger units using fixed lengths such as 24 hours per day, 7 days per week, and 365.25 days per year. That makes them useful when dividing time differences to measure exact elapsed time.
 
 To get the number of weeks between both dates:
 ```{r}
@@ -288,6 +287,8 @@ You can add and subtract day/time to a date object using `days()`, `hours()`, `m
 ```{r}
 x.date + days(1)
 ```
+
+**Periods** (`days()`, `hours()`, `minutes()`, `seconds()`) represent "human" calendar units without a fixed length in seconds. When adding or subtracting time across a *Daylight Saving Time* (DST) boundary--where a day can have 23 or 25 hours--`days(1)` keeps the same clock time, whereas `ddays(1)` using earlier in this section adds 86,400 seconds and can therefore shift the hour.
 
 ## Formatting date objects
 
