@@ -26,12 +26,12 @@ R_ver(c)
 
 You've already been exposed to a few examples of relational and boolean
 operations in earlier chapters. A formal exploration of these techniques
-follow.
+follows.
 
 ## Relational operations
 
 Relational operations play an important role in data manipulation.
-Anytime you subset a dataset based on one or more criterion, you are
+Any time you subset a dataset based on one or more criteria, you are
 making use of a relational operation. The relational operators (also
 known as *logical binary operators*) include `==`, `!=`, `<`, `<=`, `>`
 and `>=`. The output of a condition is a logical vector `TRUE` or
@@ -58,12 +58,30 @@ and `>=`. The output of a condition is a logical vector `TRUE` or
 | equal           |                |                         |
 +-----------------+----------------+-------------------------+
 
+::: {.callout-note}
+**Floating-point comparisons using `==`**
+
+Be careful when using `==` to compare computed decimal numbers. Computers store numbers with finite precision, so values like `1/49` or `sqrt(2)` cannot be represented exactly, and subsequent calculations can be slightly off:
+
+```{r}
+x <- c(1 / 49 * 49, sqrt(2)^2)
+x
+x == c(1, 2)
+```
+
+Although R rounds the printed output to 1 and 2, increasing the displayed precision reveals the tiny discrepancy:
+
+```{r}
+print(x, digits = 16)
+```
+:::
+
 ## Boolean operations
 
 Boolean operations can be used to piece together multiple evaluations.
 
-R has three boolean operators: The **AND** operator, `&`; The **NOT**
-operator, `!`; And the **OR** operator, `|`.
+R has three boolean operators: the **AND** operator, `&`; the **NOT**
+operator, `!`; and the **OR** operator, `|`.
 
 The `&` operator requires that the conditions on both sides of the
 boolean operator be satisfied. You would normally use this operator when
@@ -78,7 +96,7 @@ conditions are met.
 
 The `!` operator is a *negation* operator. It will reverse the outcome
 of a condition. So if the outcome of an expression is `TRUE`, preceding that
-expression with `!` will reverse the outcome to `FALSE` and vice-versa.\
+expression with `!` will reverse the outcome to `FALSE` and vice versa.\
 <br>
 
 ::: boolean_table
@@ -150,13 +168,12 @@ This returns `TRUE` since the numbers on either side of `|` are converted to `TR
 a == TRUE
 ```
 
-Here, the `==` operator requires that both sides of the operation be of the same data type. `a` is numeric and `TRUE` is logical. Recall from Chapter 3 that R circumvents differences in data types by coercing all values to the **highest common mode** (see the chapter on [data types](data_objects.html#atomic-vectors)). Here, `numeric` overrides `logical` type thus coercing the `TRUE` variable to its `numeric` data
+Here, the `==` operator requires that both sides of the operation be of the same data type. `a` is numeric and `TRUE` is logical. Recall from Chapter 3 that R circumvents differences in data types by coercing all values to the **highest common mode** (see the chapter on [data types](data_objects.html#atomic-vectors)). Here, `numeric` overrides `logical` type, thus coercing the logical value `TRUE` to its `numeric` data
 type representation, `1`. Hence, the evaluation being performed is:
 
 ```{r}
 a == 1
 ```
-
 
 When a vector is evaluated for more than one condition, you need to explicitly break down each condition before combining them with boolean operators.
 
@@ -164,54 +181,54 @@ When a vector is evaluated for more than one condition, you need to explicitly b
 (a == 3) | (a == 4)
 ```
 
-The above is an example of R's built-in operation precedence rules. For example, *comparison* operations such as `<=` and `>` are performed before boolean operations such that `a == 3 | 4` will first evaluate `a == 3` before evaluating `... | 4`.
+The above is an example of R's built-in operator precedence. For example, *comparison* operations such as `<=` and `>` are performed before boolean operations such that `a == 3 | 4` will first evaluate `a == 3` before evaluating `... | 4`.
 
 Even boolean operations follow a pecking order such that `!` precedes
 `&` which precedes `|`. For example:
 
-```{r eval = FALSE}
+```{r}
 ! TRUE & FALSE | TRUE
 ```
 
-will first evaluate `! TRUE`, then `... & FALSE`, then `... | TRUE`.
+The above will first evaluate `! TRUE`, then `... & FALSE`, then `... | TRUE`.
 
-To overrride R's built-in precedence, use parentheses. For example:
+To override R's built-in precedence, use parentheses. For example:
 
-```{r eval = FALSE}
-! TRUE & (FALSE | TRUE)`
+```{r}
+! TRUE & (FALSE | TRUE)
 ```
 
-will first evaluate `(FALSE | TRUE)` and `! TRUE` separately, then their output will be combined  with  `... & ...`.
+The above will first evaluate `(FALSE | TRUE)` and `! TRUE` separately, then their output will be combined  with  `... & ...`.
 
 For a full list of operation precedence, access the help page for
 `Syntax`.
 
-```{r}
+```{r eval=FALSE}
 ?Syntax
 ```
 
 The following lists the pecking order from high to low precedence (i.e. top operation is performed before bottom operation).
 
-|                     |                                         |
-|---------------------|-----------------------------------------|
-| :: :::              | access variables in a namespace         |
-| \$ \@               | component / slot extraction             |
-| \[ \[\[             | indexing                                |
-| \^                  | exponentiation (right to left)          |
-| \- +                | unary minus and plus                    |
-| :                   | sequence operator                       |
-| %any% \|\>          | specialoperators (including %% and %/%) |
-| \* /                | multiply, divide                        |
-| \+ -                | (binary) add, subtract                  |
-| \< \> \<= \>= == != | ordering and comparison                 |
-| !                   | negation                                |
-| & &&                | and                                     |
-| \| \|\|             | or                                      |
-| \~                  | as in formulae                          |
-| -\> -\>\>           | rightwards assignment                   |
-| \<- \<\<-           | assignment (right to left)              |
-| =                   | assignment (right to left)              |
-| ?                   | help                                    |
+|                     |                                          |
+|---------------------|------------------------------------------|
+| :: :::              | access variables in a namespace          |
+| \$ \@               | component / slot extraction              |
+| \[ \[\[             | indexing                                 |
+| \^                  | exponentiation (right to left)           |
+| \- +                | unary minus and plus                     |
+| :                   | sequence operator                        |
+| %any% \|\>          | special operators (including %% and %/%) |
+| \* /                | multiply, divide                         |
+| \+ -                | (binary) add, subtract                   |
+| \< \> \<= \>= == != | ordering and comparison                  |
+| !                   | negation                                 |
+| & &&                | and                                      |
+| \| \|\|             | or                                       |
+| \~                  | as in formulae                           |
+| -\> -\>\>           | rightwards assignment                    |
+| \<- \<\<-           | assignment (right to left)               |
+| =                   | assignment (right to left)               |
+| ?                   | help                                     |
 
 ## Comparing multidimensional objects
 
@@ -228,12 +245,11 @@ identical(a, b)
 identical(mtcars, mtcars)
 ```
 
-Notice that `identical` returns a single logical vector, regardless the
-input object's dimensions.
+Notice that `identical` returns a single logical value (a length-1 logical vector), regardless of the input object's dimensions.
 
 Note that the data structure must match as well as its element values.
 For example, if `d` is a list and `a` is an atomic vector, the output of
-`identical` will be false even if the internal values match.
+`identical` will be `FALSE` even if the internal values match.
 
 ```{r}
 d <- list( c(1, 5, 6, 10) )
@@ -262,7 +278,7 @@ v1 <- c( "a", "b", "cd", "fe")
 v2 <- c( "b", "e")
 ```
 
-find the elements in `v1` that match any of the values in `v2`.
+Find the elements in `v1` that match any of the values in `v2`.
 
 ```{r}
 v1 %in% v2
@@ -278,7 +294,7 @@ returned. This process is repeated for all elements in `v1`.
 The logical vector output has the same length as the input vector `v1`
 (four in this example).
 
-If we swap the vector objects, we get a two element logical vector since
+If we swap the vector objects, we get a two-element logical vector since
 we are now comparing each element in `v2` to any matching elements in
 `v1`.
 
@@ -298,23 +314,22 @@ v2 %in% v1
 
 ## Checking if a value is `NA`
 
-When assessing if a value is equal to `NA` the following evaluation may
+When assessing if a value is equal to `NA`, the following evaluation may
 behave unexpectedly.
 
 ```{r}
-a <- c (3, 67, 4, NA, 10)
+a <- c(3, 67, 4, NA, 10)
 a == NA
 ```
 
-The output is not a logical data type we would expect from an
-evaluation. Instead, you must make use of the `is.na()` function:
+The output does not return the `TRUE`/`FALSE` values we might expect (though note that `NA` is of `logical` type). Instead, you should make use of the `is.na()` function:
 
 ```{r}
 is.na(a)
 ```
 
 As another example, if we want to keep all rows in dataframe `d` where
-`z` = `NA`, we would type:
+`z` is `NA`; we would type:
 
 ```{r}
 d <- data.frame(x = c(1,4,2,5,2,3,NA), 
