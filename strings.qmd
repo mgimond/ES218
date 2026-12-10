@@ -13,25 +13,22 @@ pkg_ver(c("stringr"))
 
 ------------
 
-Numbers and dates are not the only variable types we might be interested in exploring or manipulating. Character (text) objects can be part of a data query operation as well. In the programming environment, such queries are often referred to as **string** searches. String queries may involve assessing if a variable matches or contains an exact set of characters; it can also involve extracting a certain set of characters given some pattern. R has a very capable set of string operations built into its environment however, many find it difficult to master. A package that will be used in this tutorial that simplifies this task is called `stringr`. 
+Numbers and dates are not the only variable types we might be interested in exploring or manipulating. Character (text) objects can be part of a data query operation as well. In the programming environment, such queries are often referred to as **string** searches. String queries may involve assessing if a variable matches or contains an exact set of characters; it can also involve extracting a certain set of characters given some pattern. R has a very capable set of string operations built into its environment; however, many find them difficult to master. In this tutorial, we will use the `stringr` package, which simplifies this task.
 
-&nbsp;
-
-## Finding patterns in a string
-&nbsp;&nbsp;
-
+## Finding patterns in a string 
+ 
 ### Checking for an exact string match
 
 This is the simplest string operation one can perform. It involves assessing if a variable is equal (or not) to a complete text string. 
 
-We've already seen how the conditional statements can be used to check whether a variable is equal to, less than or greater than a number. We can use conditional statements to evaluate if a variable matches an exact string. For example, the following chunk of code returns `TRUE` since the strings match exactly.
+We've already seen how conditional statements can be used to check whether a variable is equal to, less than or greater than a number. We can use conditional statements to evaluate if a variable matches an exact string. For example, the following chunk of code returns `TRUE` since the strings match exactly.
 
 ```{r}
 a <- "Abc def"
 a == "Abc def"
 ```
 
-However, note that **R differentiates cases** so that the following query, returns `FALSE` since the first character does not match in case (i.e. upper case `A` vs. lower case `a`).
+However, note that **R differentiates cases** so that the following query returns `FALSE` since the first character does not match in case (i.e. uppercase `A` to lowercase `a`).
 
 ```{r}
 a == "abc def"
@@ -39,7 +36,7 @@ a == "abc def"
 
 #### How to ignore case sensitivity?
 
-If you want R to ignore cases in any string operations, simply force all variables to a lower case and define the pattern being compared against in lower case. For example:
+If you want R to ignore cases in any string operations, simply force all variables to a lowercase, and define the pattern being compared against in lowercase. For example:
 
 ```{r}
 tolower(a) == "abc def"
@@ -68,16 +65,16 @@ To match against multiple patterns, separate them using the "|"  (OR) operator. 
 str_detect(a, "cd|c-d|c d")
 ```
 
-#### Matching the begining of the string
+#### Matching the beginning of the string
 
-To check if object `a` *starts* with the pattern `"c d"` add the carat character `^` in front of the pattern as in:
+To check if object `a` *starts* with the pattern `"c d"`, add the caret character `^` in front of the pattern as in:
 
 ```{r}
 str_detect(a, "^c d")
 ```
 
 
-#### Matching the end of the sring
+#### Matching the end of the string
 
 To check if object `a` *ends* with the pattern `"Abc"` add the dollar character `$` to the end of the pattern as in:
 
@@ -87,7 +84,7 @@ str_detect(a, "Abc$")
 
 ### Matching against a list of characters
 
-If you want to match against a list of characters, you may want to make use of the matching, `%in%`, operator. This is a built-in function and thus not part of the `stringr` package. For example, to check if any of the characters `"Jun"` or `"Sep"` exist in object `b`, type:
+If you want to match against a list of characters, you may want to make use of the `%in%` matching operator. This is a built-in function and thus not part of the `stringr` package. For example, to check if any of the characters `"Jun"` or `"Sep"` exist in object `b`, type:
 
 ```{r}
 b <- c("Jan", "Feb", "Jun", "Oct")
@@ -99,16 +96,16 @@ The `%in%` operator is described in greater detail in the [next](boolean.html#th
 
 ### Locating the position of a pattern in a string
 
-If you want to find *where* a particular pattern lies in a string, use the `str_locate` function. For example, to find where the pattern `"c d"` occurs in object `a` type:
+If you want to find *where* a particular pattern lies in a string, use the `str_locate` function. For example, to find where the pattern `"c d"` occurs in object `a`, type:
 
 ```{r echo=2}
 library(stringr)
 str_locate(a, "c d")
 ```
 
-The function returns two values: the position in the string where the pattern **starts** (e.g. position `r stringr::str_locate(a, "c d")[1]`) and the position where the pattern ends (e.g. position `r stringr::str_locate(a, "c d")[2]` )
+The function returns two values: the position in the string where the pattern **starts** (e.g. position `r stringr::str_locate(a, "c d")[1]`) and the position where the pattern ends (e.g. position `r stringr::str_locate(a, "c d")[2]`).
 
-Note that if the pattern is not found, `str_locate` returns `NA`'s:
+Note that if the pattern is not found, `str_locate` returns `NA`s:
 
 ```{r}
 str_locate(a, "cd")
@@ -127,24 +124,24 @@ To find *all* occurrences, use the `str_locate_all()` function as in:
 str_locate_all(b,"Ab")
 ```
 
-The function returns a `list` object. To extract the position values into a dateframe, simply wrap the function in a call to `as.data.frame`, for example:
+The function returns a `list` object. To extract the position values into a date frame, simply wrap the function in a call to `as.data.frame`; for example:
 
 ```{r}
-str.pos <- as.data.frame(str_locate_all(b,"Ab"))
+str.pos <- as.data.frame(str_locate_all(b, "Ab"))
 str.pos
 ```
 
 The reason `str_locate_all` returns a list and not a matrix or a data frame can be understood in the following example:
 
 ```{r}
-# Create a 5 element string vector
+# Create a 5-element string vector
 d <- c("Abc", "Def ", "Abc Def Ab", " bc ", "ef ")
 
 # Search for all instances of "Ab"
-str_locate_all(d,"Ab")
+str_locate_all(d, "Ab")
 ```
 
-Here, `d` is a five element string vector (so far we've worked with single element vectors). The `str_locate_all` function returns a result for *each* element of that vector, and since patterns can be found multiple times in a same vector element, the output can only be conveniently stored in a list.
+Here, `d` is a five-element string vector (so far we've worked with single element vectors). The `str_locate_all` function returns a result for *each* element of that vector, and since patterns can be found multiple times in the same vector element, the output can only be conveniently stored in a list.
 
 ### Finding the length of a string
 
@@ -167,10 +164,8 @@ To find out how often the pattern `Ab` occurs in each element of object `d`, use
 ```{r}
 str_count(d, "Ab")
 ```
-&nbsp;&nbsp;
 
-## Searching for non alphanumeric strings
-&nbsp;&nbsp;
+## Searching for non-alphanumeric strings
 
 The following characters need specialized syntax when sought in a regular expression: `.` , `+` , `*` , `?` , `^` , `$` , `(` , `)` , `[` , `]` , `{` , `}` , `|` , `\` . For example, when searching for a parenthesis `(` in a string, the following code will generate an error:
 
@@ -187,27 +182,26 @@ Likewise, when searching for an asterisk, `*`, type:
 
 ```{r, error=TRUE}
 str_detect("x * y", "\\*")
-```
+``` 
+
 Note that not all special characters will generate an error. For example, if you are looking for a period `.` in a string, the following will not generate the desired outcome:
 
 ```{r, error=TRUE}
 str_detect("x * y", ".")
 ```
 
-This should have outputted `FALSE` given that no period is present in the string. The dot has a special role in a regular expression in that it seeks out any one character in the string--hence the reason it returned `TRUE` given that we had at least one character in the string `x * y`. 
+This should have outputted `FALSE` given that no period is present in the string. The dot has a special role in a regular expression in that it seeks out any one character in the string--which is why it returned `TRUE` given that we had at least one character in the string `x * y`. 
 
 To generate the desired outcome, add `\\`:
 
 ```{r, error=TRUE}
 str_detect("x * y", "\\.")
-```
-To learn more about regular expressions, [see this wikipedia entry](https://en.wikipedia.org/wiki/Regular_expression) on the topic.
+``` 
 
-&nbsp;
+To learn more about regular expressions, [see this Wikipedia entry](https://en.wikipedia.org/wiki/Regular_expression) on the topic.
+
 
 ## Modifying strings
-
-&nbsp;&nbsp;
 
 ### Padding numbers with leading zeros
 
@@ -215,12 +209,12 @@ The `str_pad()` function can be used to pad numbers with leading zeros. Note tha
 
 ```{r}
 e <- c(12, 2, 503, 20, 0)
-str_pad(e, width=3, side="left", pad = "0" )
+str_pad(e, width = 3, side = "left", pad = "0" )
 ```
 
 ### Appending text to strings
 
-You can append strings with custom text using the `str_c()` functions. For example, to add the string length at the end of each vector element in `b`  type,
+You can append strings with custom text using the `str_c()` function. For example, to add the string length at the end of each vector element in `d`,  type:
 
 ```{r}
 str_c(d, " has ", str_length(d), " characters" )
@@ -228,10 +222,10 @@ str_c(d, " has ", str_length(d), " characters" )
 
 ### Removing white spaces
 
-You can remove leading or ending (or both) white spaces from a string. For example, to remove leading white spaces from object `d` type,
+You can remove leading or ending (or both) white spaces from a string. For example, to remove leading white spaces from object `d`, type,
 
 ```{r}
-d.left.trim <- str_trim(d, side="left")
+d.left.trim <- str_trim(d, side = "left")
 ```
 
 Now let's compare the original to the left-trimmed version:
@@ -241,7 +235,7 @@ str_length(d)
 str_length(d.left.trim)
 ```
 
-To remove trailing spaces set `side = "right"` and to remove both leading and trailing spaces set `side = "both"`.
+To remove trailing spaces, set `side = "right"`, and to remove both leading and trailing spaces, set `side = "both"`.
 
 ### Replacing elements of a string
 
@@ -251,31 +245,28 @@ To replace all instances of a specified set of characters in a string with anoth
 str_replace_all(b, " ", "-")
 ```
 
-&nbsp;
-
 ## Extracting parts of a string
-&nbsp;
 
 ### Extracting elements of a string given start and end positions
 
-To find the character elements of a vector at a given position of a given string, use the `str_sub()` function. For example, to find the characters between positions two and five (inclusive) type:
+To find the character elements of a vector at a given position of a given string, use the `str_sub()` function. For example, to find the characters between positions two and five (inclusive), type:
 
 ```{r}
-str_sub(b, start=2, end=5)
+str_sub(b, start = 2, end = 5)
 ```
 
 If you don't specify a `start` position, then all characters up to and including the `end` position will be returned. Likewise, if the `end` position is not specified then all characters from the `start` position to the end of the string will be returned.
 
 ### Splitting a string by a character
 
-If you want to break a string up into individual components based  on a character delimiter, use the `str_split()` function. For example, to split the following string into separate elements by comma, type the following:
+If you want to break a string up into individual components based on a character delimiter, use the `str_split()` function. For example, to split the following string into separate elements by comma, type the following:
 
 ```{r}
 g <- "Year:2000, Month:Jan, Day:23"
 str_split(g, ",")
 ```
 
-The output is a one component list. If object `g` consists of more than one element, the output will be a list of as many components as there are `g` elements.
+The output is a one-component list. If object `g` consists of more than one element, the output will be a list of as many components as there are `g` elements.
 
 Depending on your workflow, you may need to convert the `str_split` output to an atomic vector. For example, if you want to find an element in the above `str_split` output that matches the string `Year:2000`, the following will return `FALSE` and not `TRUE` as one would expect:
 
@@ -289,7 +280,7 @@ The workaround is to convert the right-hand output to a single vector using the 
 "Year:2000" %in% unlist(str_split(g, ","))
 ```
 
-If you are applying the split function to a column of data from a dataframe, you will want to use the function `str_split_fixed` instead. This function assumes that the number of components to be extracted via the split will be the same for each vector element. For example, the following vector, `T1`, has **two** time components that need to be extracted. The separator is a dash, `-`.
+If you are applying the split function to a column of data from a data frame, you will want to use the function `str_split_fixed` instead. This function assumes that the number of components to be extracted via the split will be the same for each vector element. For example, the following vector, `T1`, has **two** time components that need to be extracted. The separator is a dash, `-`.
 
 ```{r}
 T1 <- c("9:30am-10:45am", "9:00am- 9:50am", "1:00pm- 2:15pm")
@@ -297,19 +288,19 @@ T1
 str_split_fixed(T1, "-", 2)
 ```
 
-The third parameter in the `str_split_fixed` function is the number of elements to return which also defines the output dimension (here, a three row and two column table). If you want to extract both times to separate vectors, reference the columns by index number:
+The third parameter in the `str_split_fixed` function is the number of elements to return, which also defines the output dimension (here, a three-row and two-column table). If you want to extract both times to separate vectors, reference the columns by index number:
 
 ```{r}
-T1.start <- str_split_fixed(T1, "-", 2)[ ,1]
+T1.start <- str_split_fixed(T1, "-", 2)[ , 1]
 T1.start
-T1.end   <- str_split_fixed(T1, "-", 2)[ ,2]
+T1.end   <- str_split_fixed(T1, "-", 2)[ , 2]
 T1.end
 ```
 
 You will want to use the indexes if you are extracting strings in a data frame. For example:
 
 ```{r}
-dat <- data.frame( Time = c("9:30am-10:45am", "9:00am-9:50am", "1:00pm-2:15pm"))
+dat <- data.frame( Time = c("9:30am-10:45am", "9:00am- 9:50am", "1:00pm- 2:15pm"))
 dat$Start_time <- str_split_fixed(dat$Time, "-", 2)[ , 1]
 dat$End_time   <- str_split_fixed(dat$Time, "-", 2)[ , 2]
 dat
@@ -318,34 +309,33 @@ dat
 
 ### Extracting parts of a string that follow a pattern
 
-To extract the three letter months from object `g` (defined in the last example), you can use a combination of `stringr` functions as in:
+To extract the three-letter months from object `g` (defined in the last example), you can use a combination of `stringr` functions as in:
 
 ```{r}
 loc <- str_locate(g, "Month:")
-str_sub(g, start = loc[,"end"] + 1, end = loc[,"end"]+3)
+str_sub(g, start = loc[ ,"end"] + 1, end = loc[ ,"end"] + 3)
 ```
 
-The above chunk of code first identifies the position of the `Month:` string and passes its output to the object `loc` (a matrix). It then uses the `loc`'s `end` position in the call to `str_sub` to extract the three characters making up the month abbreviation. The value `1` is added to the `start` parameter in `str_sub` to omit the last character of `Month:` (recall that the `str_locate` positions are inclusive).
+The above chunk of code first identifies the position of the `Month:` string and passes its output to the object `loc` (a matrix). It then uses `loc`'s `end` position in the call to `str_sub` to extract the three characters making up the month abbreviation. The value `1` is added to the `start` parameter in `str_sub` to omit the last character of `Month:` (recall that the `str_locate` positions are inclusive).
 
-This can be extend to multi-element vectors as follows:
+This can be extended to multi-element vectors as follows:
 
 ```{r}
-# Note the differences in spaces and string lenghts between the vector
+# Note the differences in spaces and string lengths between the vector
 # elements.
 gs <- c("Year:2000, Month:Jan, Day:23",
         "Year:345, Month:Mar, Day:30",
         "Year:1867 , Month:Nov, Day:5")
 
 loc <- str_locate(gs, "Month:")
-str_sub(gs, start = loc[,"end"] + 1, end = loc[,"end"]+3)
+str_sub(gs, start = loc[ , "end"] + 1, end = loc[ , "end"] + 3)
 ```
 
-Note the non-uniformity in each element's length and `Month:` position which requires that we explicitly search for the `Month:` string position in each element. Had all elements been of equal length and format, we could have simply assigned the position numbers in the call to `str_sub` function.
+Note the non-uniformity in each element's length and `Month:` position, which requires that we explicitly search for the `Month:` string position in each element. Had all elements been of equal length and format, we could have simply assigned the position numbers to the `str_sub` function.
 
-## Collapsing a vector into a a single string
-&nbsp;
+## Collapsing a vector into a single string
 
-When working with character vectors in R, you may need to collapse them into a single string. This can be done using base R’s `paste()` or stringr’s `str_c()`.
+When working with character vectors in R, you may need to collapse them into a single string. This can be done using base R’s `paste()` or stringr’s `str_flatten()`.
 
 ### Using base R `paste()`
 
@@ -355,16 +345,16 @@ The `paste()` function includes a collapse argument that concatenates elements i
 paste(state.abb[1:5], collapse = ", ")
 ```
 
-The collapse argument specifies the separator to use between each element of the input vector. To replace it with the `|` (OR) operator, type;
+The collapse argument specifies the separator to use between each element of the input vector. To replace it with the `|` (OR) operator, type:
 
 ```{r}
 paste(state.abb[1:5], collapse = "|")
 ```
 
-### Using stringr's str_c()
+### Using stringr's `str_flatten()`
 
-The `str_c()` function covered earlier in this chapter can perform the same operation. Simply pass the vector to be collapsed instead of individual string elements.
+The `str_flatten()` can perform the same operation. Simply pass the vector to be collapsed.
 
 ```{r}
-str_c(state.abb[1:5], collapse = ", ")
+str_flatten(state.abb[1:5], collapse = ", ")
 ```
