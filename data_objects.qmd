@@ -746,12 +746,43 @@ comment(a) <- "Comment added using the comment() function"
 comment(a) 
 ```
 
+Another attribute that may prove helpful in managing large data tables with ambiguous column names is the `label` attribute. This attribute can be used to provide a more meaningful description of column name, without being as detailed as the `comment` attribute. 
+
+For example, to add a brief description to the columns of the built-in `chickwts` dataset, type:
+
+```{r}
+attr(chickwts$weight, "label")  <- "Chick weight (g)"
+attr(chickwts$feed, "label")    <- "Feed type"
+```
+
+The labels can be viewed in the `str()` function:
+
+```{r}
+str(chickwts)
+```
+
+Some R user interfaces, such as RStudio, display label attribute values in their table views, as shown in the following figure.
+
+![](img/rstudio_label.png)
+
+Note that the `label` attribute can pose problems for some data manipulation operations. An example of such an operation, which will be explored later in this course, includes pivoting to long form. In such a case, the column labels may need to be removed. This can be done by setting the `label` value to `NULL`. For example,
+
+```{r}
+attr(chickwts$weight, "label")  <- NULL
+```
+
+If you wish to remove labels for *all* columns at once, type:
+
+```{r}
+chickwts[] <- lapply(chickwts, function(x) { attr(x, "label") <- NULL; x })
+str(chickwts)
+```
+
 You can, of course, create your own attribute. For example, to create an attribute named `dim.units` with the value `"meters"` on the object `y` created earlier in this section, type:
 
 ```{r}
 attr(y, "dim.units") <-  "meters"
 ```
-
 
 Note that many R packages implement their own set of attribute names. Therefore, you should familiarize yourself with the packages used in a workflow before defining your own attribute names.
 
