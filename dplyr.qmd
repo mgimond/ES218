@@ -34,7 +34,7 @@ The basic set of R tools can accomplish many data table queries, but the syntax 
 
 `dplyr` function   | Description
 -------------------|-------------
-`filter()`         | Subset by row values
+`filter()`, `filter_out()`         | Subset by row values
 `arrange()`        | Sort rows by column values
 `select()`         | Subset columns
 `mutate()`         | Add columns
@@ -105,6 +105,23 @@ range(dat.query3$Year)
 ```
 
 Note the use of the AND Boolean operator (`&`) instead of the OR operator (`|`) for the `Year` query. We want the `Year` value to satisfy two criteria simultaneously: *greater than or equal to 2005* **AND** *less than or equal to 2010*. Had we used the `|` operator, R would have returned all years since all year values satisfy at least one of the two criteria.
+
+### `filter_out`: Drop rows
+
+Whereas `filter()` is designed around telling R which rows to *keep*, you will often want to do the opposite and specify which rows to *drop*. Introduced in **`dplyr 1.2.0`**, **`filter_out()`** is the complement to `filter()` built specifically for dropping rows. 
+
+For example, to remove all rows where `Source` is `"Calculated data"` in `dat`, type: 
+
+```{r} 
+dat.no_calc <- filter_out(dat, Source == "Calculated data")
+unique(dat.no_calc$Source)
+```
+
+Just like `filter()`, comma-separated conditions in `filter_out()` are combined with `&` (AND). So the following drops only the rows where `Crop` is `"Oats"` **and** `Country` is `"Canada"` (leaving `"Oats"` rows for the United States and other crops for Canada intact):
+
+```{r}
+dat.drop <- filter_out(dat, Crop == "Oats", Country == "Canada")
+```
 
 
 ### `arrange`: Sort rows by column value
@@ -473,8 +490,7 @@ When you have many values to recode, listing every `old ~ new` pair inside `muta
 ```{r}
 lookup <- data.frame(
   from = c("Canada", "United States of America"),
-  to   = c("CAN", "USA")
-)
+  to   = c("CAN", "USA") )
 
 dat %>%
   mutate(
@@ -514,6 +530,27 @@ unique(dat1$Source)
 ```
 
 `replace_values()` also works seamlessly with `NA`—whether you want to replace `NA` with a label (e.g., `NA ~ "Unknown"`) or turn one or more placeholder values into `NA` (e.g.,` c(-999, -1) ~ NA`). In the next section, we will look at `na_if()`, a dedicated `dplyr` function for the common case of converting a single value to `NA`.
+
+::: {.callout-tip} 
+
+**Quick Guide: Which conditional or recoding function should I use?**
+
+When deciding between the tools in Section 9.3, ask yourself two questions:  
+
+1. **Am I testing *conditions* (e.g., `<`, `>;`, `==`, multiple columns) or matching *exact values* of one column?**
+
+2. **Am I creating a *new* output (possibly a different data type) or *partially updating* an existing column?** 
+
+| Function | Matches on | Output behavior | Best used when… | 
+| :--- | :--- | :--- | :--- | 
+| **`ifelse()`**  | Single condition | Strips attributes (breaks `Date`s and `factor`s) | Working only with simple numeric or character vectors in base R | 
+| **`if_else()`** | Single condition | Preserves `Date` class; enforces compatible types | Choosing between two outcomes for one condition | 
+| **`case_when()`** | Multiple conditions | Creates a new output (unmatched → `NA` unless `.default` is set) | Using inequalities, ranges, multi-column logic, or conditional math | 
+| **`recode_values()`** | Exact values (`old ~ new`) | Creates a new output; can change data type | Mapping *all* (or most) values of one column without repeating `x ==` | 
+| **`replace_values()`** | Exact values (`old ~ new`) | Partially updates in place; preserves type &amp; unmentioned values | Fixing or standardizing a few specific values without needing `default` | 
+
+*Note: If you need to partially update an existing column using **conditions** (rather than exact values), `dplyr 1.2.0` also provides `replace_when()`.*
+:::
 
 ## Replacing values with `NA`
 
