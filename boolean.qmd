@@ -33,7 +33,7 @@ follows.
 Relational operations play an important role in data manipulation.
 Any time you subset a dataset based on one or more criteria, you are
 making use of a relational operation. The relational operators (also
-known as *logical binary operators*) include `==`, `!=`, `<`, `<=`, `>`
+called *comparison operators*) include `==`, `!=`, `<`, `<=`, `>`
 and `>=`. The output of a condition is a logical vector `TRUE` or
 `FALSE`.\
 <br>
@@ -146,7 +146,21 @@ zero and `TRUE` otherwise. For example:
 1 & 0
 ```
 
-### Pecking order in operations
+R also provides the operators `&&` and `||`, which evaluate only the first element of each vector and are commonly used in control-flow statements such as `if`and `while`  expressions. Unlike `&` and `|`, which perform element-by-element comparisons, `&&` and `||` use **short-circuit evaluation**, stopping as soon as the final result can be determined.
+
+```{r error=TRUE}
+x <- 3
+y <- NULL
+
+if(x < 2 & y == 0) print("what is the output?")  # Generates error
+if(x < 2 && y == 0) print("what is the output?") # No error. Evaluation stops.
+```
+
+In the first expression, the operator `&` evaluates both sides of the logical comparison. Since `y` is `NULL`, the expression `y == 0` returns a zero-length logical vector `(logical(0))`. Consequently, the condition supplied to `if()` is not a single `TRUE` or `FALSE`, causing an error.
+
+In the second expression, `&&` first evaluates `x < 2`, which returns `FALSE`. Because an `AND` condition cannot be `TRUE` when its first component is `FALSE`, R immediately stops evaluating the expression and returns `FALSE`. Since a valid logical value is returned, `if()` simply skips the `print()` statement and no error is generated.
+
+### Operator precedence (pecking order of operations)
 
 Note that the operation `a == (3 | 4)` is **not** the same as `(a == 3) | (a == 4)`. If, for example, `a = 3`, the former will return `FALSE` whereas the latter will return `TRUE`. 
 
@@ -156,7 +170,7 @@ a == (3 | 4)
 (a == 3) | (a == 4)
 ```
 
-This is because R applies a pecking order to its operations. In the former case, R is first evaluating what is in between the parentheses, `(3 | 4)`. 
+This is because R applies an operator precedence. In the former case, R is first evaluating what is in between the parentheses, `(3 | 4)`. 
 
 ```{r}
 (3 | 4)
@@ -233,7 +247,7 @@ The following lists the pecking order from high to low precedence (i.e. top oper
 ## Comparing multidimensional objects
 
 The relational operators are used to compare single elements (i.e. one
-element at a time). If you want to compare two objects as a whole (e.g.
+element at a time). If you want to compare two objects in their entirety (e.g.
 multi-element vectors or data frames), use the `identical()` function.
 For example:
 
@@ -265,11 +279,7 @@ identical(a, unlist(d))
 
 ## The match operator `%in%`
 
-The match operator `%in%` compares two sets of vectors and assesses if
-an element on the left-hand side of `%in%` matches any of the elements
-on the right-hand side of the operator. For each element in the
-left-hand vector, R returns `TRUE` if the value is present in any of the
-right-hand side elements or `FALSE` if not.
+The match operator `%in%` compares the elements of one vector against the elements of another vector. For each element in the left-hand vector, R returns `TRUE` if the value is present in any of the right-hand side elements or `FALSE` if not.
 
 For example, given the following vectors:
 
@@ -322,7 +332,7 @@ a <- c(3, 67, 4, NA, 10)
 a == NA
 ```
 
-The output does not return the `TRUE`/`FALSE` values we might expect (though note that `NA` is of `logical` type). Instead, you should make use of the `is.na()` function:
+The output does not return `TRUE`/`FALSE` values because `NA` represents an unknown value. Since an unknown value cannot be definitively determined to equal or differ from another value, the result of the comparison is also `NA` (note that `NA` is of `logical` type). Instead, you should make use of the `is.na()` function:
 
 ```{r}
 is.na(a)
