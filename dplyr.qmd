@@ -75,7 +75,7 @@ Tables can be subsetted by rows based on column values. For example, we may wish
 dat.query1 <- filter(dat, Crop == "Oats")
 ```
 
-We can use the `unique()` function to identify all unique values in the `Crop` column.  This should return a single unique value: `Oats`.
+We'll use the `unique()` function to check all unique values in the `Crop` column.  This should return a single unique value: `Oats`.
 
 ```{r}
 unique(dat.query1$Crop)
@@ -115,7 +115,7 @@ Note the use of the *AND* logical operator (`&`) instead of the *OR* operator (`
 
 ### `filter_out()`: Drop rows
 
-Whereas `filter()` is designed around telling R which rows to *keep*, you will often want to do the opposite and specify which rows to *drop*. Introduced in **`dplyr 1.2.0`**, **`filter_out()`** is the complement to `filter()` built specifically for dropping rows. 
+Whereas `filter()` is designed around telling R which rows to keep, we may instead want to specify which rows to drop. Although `filter()` can accomplish this using logical operators, `filter_out()`, introduced in **dplyr 1.2.0**, provides a more intuitive way to express these operations. It also handles missing values (`NA`) differently, retaining rows when the condition for dropping them cannot be determined. See the [dplyr 1.2.0 release article](https://tidyverse.org/blog/2026/02/dplyr-1-2-0/#filteringout) for a detailed explanation.
 
 For example, to remove all rows where `Source` is `"Calculated data"` in `dat`, type: 
 
@@ -124,7 +124,7 @@ dat.no_calc <- filter_out(dat, Source == "Calculated data")
 unique(dat.no_calc$Source)
 ```
 
-Just like `filter()`, comma-separated conditions in `filter_out()` are combined with `&` (AND). So the following drops only the rows where `Crop` is `"Oats"` **and** `Country` is `"Canada"` (leaving `"Oats"` rows for the United States and other crops for Canada intact):
+Just like `filter()`, comma-separated conditions in `filter_out()` are combined with `&` . So the following drops only the rows where `Crop` is `"Oats"` **and** `Country` is `"Canada"` (leaving `"Oats"` rows for the United States and other crops for Canada intact):
 
 ```{r}
 dat.drop <- filter_out(dat, Crop == "Oats", Country == "Canada")
@@ -165,9 +165,29 @@ dat.subcol <- select(dat, -Crop, -Year, -Value)
 head(dat.subcol, 2)
 ```
 
+The `select()` function also supports **selection helpers**, which allow us to select columns based on their names, positions, or data types. For example, to select all numeric columns, we can use the where() helper with the is.numeric function:
+
+```{r eval=FALSE}
+select(dat, where(is.numeric))
+```
+
+We can also select columns whose names match a particular pattern. For example, `starts_with()` selects columns whose names begin with a specified string:
+
+```{r eval=FALSE}
+select(dat, starts_with("C"))
+```
+
+This selects the `Country` and `Crop` columns.
+
+Other useful selection helpers include:
+
++ `everything()`: Select all columns.
++ `where(is.numeric)`: Select all numeric columns.
++ `ends_with("_2")`: Select columns whose names end with `"_2"`.
+
 ### `mutate()`: Creating and modifying column values
 
-The `mutate()` function allows us to create new columns or modify existing ones. For example, suppose we want to convert grain yield measurements from hectograms per hectare (Hg/Ha) to kilograms per hectare (kg/Ha). Since there are 10 hectograms in a kilogram, we divide the original yield values by 10.
+The `mutate()` function creates new columns or modifies existing ones. For example, suppose we want to convert grain yield measurements from hectograms per hectare (Hg/Ha) to kilograms per hectare (kg/Ha). Since there are 10 hectograms in a kilogram, we divide the original yield values by 10.
 
 First, we use `filter()` to select only the yield records, then `mutate()` to create a new column containing the converted values:
 
@@ -219,20 +239,28 @@ Alternatively, we can use `across()` within `mutate()` to apply the same operati
 
 ```{r}
 mutate(met, 
-       across( c(Wind, Prec), \(x) ifelse( x == 99, NA, x)))
+       across( c(Wind, Prec), 
+               \(x) ifelse( x == 99, NA, x)))
 ```
 
 The `across()` function takes two main arguments: the columns to operate on (`Wind` and `Prec`) and the function to apply to those columns. The expression `\(x)` introduces an anonymous function (shorthand for `function(x)`), which is applied separately to each selected column. Within this function, `x` represents the values of the column currently being processed.
 
-Note that `dplyr` provides a function specifically designed to replace selected values with `NA`. We introduce this function later in the chapter.
+*Note that `dplyr` provides a function specifically designed to replace selected values with `NA`. We introduce this function later in the chapter.*
 
+The same selection helpers introduced with `select()` can also be used within `across()` to specify which columns an operation should be applied to. For example, to select **all columns** with `across()`, use the *helper* function `everything()` as in `across( everything(), ... )`.
+
+```{r}
+mutate(met, 
+       across( everything(), 
+               \(x) ifelse( x == 99, NA, x)))
+```
 
 ### `summarise()`: Summarizing columns
 
-The `summarise()` function allows us to summarize (or "collapse") one or more columns into summary values. For example, to find the minimum and maximum years in the Year column, type:
+The `summarise()` function summarizes (or "collapses") one or more columns into summary values. For example, to find the minimum and maximum years in the `Year` column, type:
 
 ```{r}
-summarise(dat, yr_min = min(Year), yr_max=max(Year))
+summarise(dat, yr_min = min(Year), yr_max = max(Year))
 ```
 
 Unlike `mutate()`, which generally preserves the number of rows in a data frame, `summarise()` reduces multiple observations into summary values. In this example, the entire `Year` column is reduced to two values, its minimum and maximum, returned in a single-row data frame.
@@ -249,7 +277,7 @@ slice(mtcars,  c(2:4, 10))
 
 ### `row_number()`: Enumerating rows
 
-To enumerate rows in a dataframe, use `row_number()`. For example, to enumerate `met` data by their wind value from lowest to highest, first sort the data by `Wind`, then create a new column to store the assigned row numbers in a `mutate()` function.
+To enumerate rows in a dataframe, use `row_number()`. For example, to enumerate `met` data by their sorted wind value from lowest to highest, first sort the data by `Wind`, then create a new column to store the assigned row numbers in a `mutate()` function.
 
 ```{r}
 wind.sort <- arrange(met, Wind)
@@ -405,15 +433,13 @@ The date class is preserved. Now let's check the output of a factor.
 if_else(x == "pear", "apple", x)
 ```
 
-Unlike `ifelse()`, `if_else()` determines a common data type for its possible outputs. In this example, the replacement value `"apple"` is a character string, whereas `x` is a factor. Consequently, the result is a character vector rather than a factor. If the output needs to be a factor, it can be converted using `factor()`.
-
-The workaround is to convert the `if_else` output to a factor.
+Unlike `ifelse()`, `if_else()` determines a common data type for its possible outputs. In this example, the replacement value `"apple"` is a character string, whereas `x` is a factor. Consequently, the result is a character vector rather than a factor. If the output needs to be a factor, it can be converted using `factor()`. The workaround is to convert the `if_else` output to a factor.
 
 ```{r error=TRUE}
 factor(if_else(x == "pear", "apple", x))
 ```
 
-If you need to explicitly define the levels, add the `levels = c("pear", ...)`.
+If you need to explicitly define the levels, add the `levels = c("pear", ...)` to the `factor()` function.
 
 ### Multiple conditions: `case_when`
 
@@ -458,7 +484,7 @@ case_when(TRUE ~ (temp - 273.15) * 9/5 + 32,
 
 Because `TRUE` matches every observation, placing it first causes `case_when()` to assign the corresponding value to every element, regardless of whether subsequent conditions are satisfied. This is why `TRUE ~` should appear last.
 
-The `case_when()` function can also be used within `mutate()` to create or modify columns. For example, suppose we want to replace the country names in the Country column with their abbreviations (`CAN` and `USA`) and create a new column, `Type`, that assigns numeric codes based on the values in `Source`:
+The `case_when()` function can also be used within `mutate()` to create or modify columns. For example, suppose we want to replace the country names in the `Country` column with their abbreviations (`CAN` and `USA`) and create a new column, `Type`, that assigns numeric codes based on the values in `Source`:
 
 ```{r}
 dat1 <- dat %>% 
@@ -523,7 +549,7 @@ dat %>%
 
 ### Partially replacing values in place: `replace_values()`
 
-Whereas `recode_values()` is designed to map *all* values into a brand-new output (turning anything unmentioned into `NA` unless you provide a `default`), you will often only want to update a few specific values in an existing column and leave everything else as-is. Previously, doing this with `if_else()` or `case_when()` meant awkwardly repeating the original column at the end (e.g., `if_else(Country == "United States of America", "USA", Country)`).
+Whereas `recode_values()` is designed to map *all* values into a brand-new output (turning anything unmentioned into `NA` unless you provide a `default`), you will often only want to update a few specific values in an existing column and leave everything else as-is. 
 
 **`replace_values()`** (also introduced in `dplyr 1.2.0`) is built specifically for these partial updates. It uses the same `old ~ new` formula syntax as `recode_values()`, but it requires no `default` argument, leaves unmentioned values untouched, and preserves the input's original data type and length.
 
@@ -538,7 +564,7 @@ dat1 <- dat %>%
 unique(dat1$Country)
 ```
 
-Just like recode_values(), you can match multiple old values to a single replacement by wrapping them in c() on the left-hand side—or pass from and to vectors from a lookup table. For instance, to collapse both FAO-derived labels in Source into "FAO" while leaving "Official data" and "Calculated data" untouched:
+Just like `recode_values()`, you can match multiple old values to a single replacement by wrapping them in `c()` on the left-hand side—or pass from and to vectors from a lookup table. For instance, to collapse both FAO-derived labels in `Source` into `"FAO"` while leaving `"Official data"` and `"Calculated data"` untouched:
 
 ```{r}
 dat1 <- dat %>%
@@ -567,7 +593,7 @@ unique(dat1$Source)
 
 ## Replacing values with `NA`
 
-So far, we've used the `ifelse` or `if_else` functions to replace certain values with `NA`. `dplyr` offers the `na_if()` function to simplify the syntax. For example, to replace `-999` with `NA`:
+So far, we've seen examples of ways to replace certain values with `NA` using functions like `ifelse()`. `dplyr` offers the `na_if()` function to simplify the syntax. For example, to replace `-999` with `NA`:
 
 ```{r}
 val <- c(-999, 6, -1, -999)
@@ -654,21 +680,23 @@ class(yield)
 
 Vectorized functions in R operate on entire vectors, but **not all vectorized functions behave the same way in `mutate()`**. Some, like `+`, work **element-wise**, while others, like `sum()`, return a **single aggregated value**.
 
-For example, the following does **not** sum `x` and `y` row by row:
+For example, the following does **not** extract the minimum value between `x` and `y` row by row:
 
 ```{r}
 df <- data.frame(x = 1:5, y = 11:15)
-df %>% mutate(z = sum(x, y))
+
+df %>% 
+  mutate(z = min(x, y))
 ```
 
-The function `sum(x, y)` sums *all* values in x and y together, returning a single number. Since `mutate()` expects a vector of the same length as the number of rows (five in this working example), it recycles that single number across all rows.
+The function `min(x, y)` extracts the minimum value for *all* values in x and y together, returning a single number. Since `mutate()` expects a vector of the same length as the number of rows (five in this working example), it recycles that single number across all rows.
 
 Common aggregating vectorized functions include `sum()`, `mean()`, `min()`, `max()`, `median()`, `sd()`, `var()` and `IQR()`.
 
 If you want to apply an aggregating function row by row, use `rowwise()`:
 
 ```{r}
-df %>% rowwise() %>% mutate(z = sum(x, y))
+df %>% 
+  rowwise() %>% 
+  mutate(z = min(x, y))
 ```
-
-In this example, `rowwise()` is not actually necessary because addition is already an element-wise operation. We could simply use `mutate(z = x + y)` to obtain the same result. The `rowwise()` function becomes useful when applying functions that would otherwise operate on entire columns rather than individual rows.
