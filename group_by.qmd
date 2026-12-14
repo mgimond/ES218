@@ -12,7 +12,7 @@ pkg_ver(c("dplyr"))
 
 ----
 
-In Chapter 9, you were introduced to the `summarise()` function, which aggregates an entire column using functions like `mean()` or `sum()`. This summarization can also be performed within groups allowing calculations to be done separately for each category of a grouping variable.
+In Chapter 9, you were introduced to the `summarise()` function, which aggregates an entire column using functions like `mean()` or `sum()`. This summarization can also be performed within groups, allowing calculations to be done separately for each category of a grouping variable.
 
 ## Summarizing data by group
 
@@ -31,9 +31,9 @@ The goal will be to summarize the table by `Weekday` as shown in the following g
 
 <img src="img/Summarize_by_one_variable.png" style="width: 73%; height: auto;">
 
-The data table has three variables: `Weekday`, `Quarter` and `Delay`. `Delay` is the value we will summarize which leaves us with one variable to *collapse*: `Quarter`. In doing so, we will compute the `Delay` statistics for all quarters associated with a unique `Weekday` value.
+The data frame has three variables: `Weekday`, `Quarter` and `Delay`. We want to calculate summary statistics for `Delay` separately for each weekday. To accomplish this, we group the observations by `Weekday`, then summarize the `Delay` values within each group. The resulting table contains one row per weekday, with the `Quarter` column omitted.
 
-This workflow requires two operations: a grouping operation using the `group_by` function and a summary operation using the `summarise`/`summarize` function. Here, we'll compute two summary statistics: minimum delay time and maximum delay time.
+This workflow requires two operations: a grouping operation using the `group_by()` function and a summary operation using the `summarise()` (or `summarize()`) function. Here, we'll compute two summary statistics: minimum delay time and maximum delay time.
 
 ```{r}
 library(dplyr)
@@ -49,7 +49,7 @@ You'll also note that the output is a `tibble`. This data class is discussed at 
 
 ### Grouping by multiple variables
 
-You can group by more than one variable. For example, let's build another dataframe listing the average delay time in minutes, by quarter, by weekend/weekday and by inbound/outbound status for Logan airport's 2014 outbound flights.
+You can group by more than one variable. For example, let's build another dataframe listing the average delay time in minutes, by quarter, by weekend/weekday and by inbound/outbound status for Logan airport's 2014 inbound and outbound flights.
 
 ```{r}
 df2 <- data.frame(
@@ -64,7 +64,7 @@ The goal will be to summarize the delay time by `Quarter` and by `Week` type as 
 
 <img src="img/Summarize_by_two_variable.png" style="width: 73%; height: auto;">
 
-This time, the data table has four variables. We are wanting to summarize by `Quater` and `Week` which leaves one variable, `Direction`, that needs to be collapsed. 
+We want to summarize `Delay` by both `Quarter` and `Week.` Each unique combination of these two variables defines a group. The resulting table will contain one row for each combination, with the `Direction` column omitted. 
 
 ```{r}
 df2 %>% 
@@ -88,9 +88,9 @@ The `summarise()` function typically uses functions that **aggregate** or **extr
 - `sd(x)`: Computes the standard deviation of `x`.
 - `var(x)`: Computes the variance of `x`.
 - `n()`: Counts the number of rows in each group.
-- `n_distinct(x)`: Counts the number of unique values in `x`.
+- `n_distinct(x)`: Counts the number of distinct values in `x`, *including* missing values by default.
 
-Note that some of these aggregation functions will return `NA` if at least one element in the input vector is `NA`. To have the function ignore the `NA` values, add the `na.rm = TRUE` argument. For example:
+Many numeric summary functions, including `mean()`, `sum()`, and `sd()`, return `NA` when the input contains missing values. For these functions, the argument `na.rm = TRUE` excludes missing values from the calculation. For example:
 
 ```{r}
 z <- c(3, NA, 10, 4, 0)
@@ -101,7 +101,11 @@ mean(z , na.rm = TRUE) # ignores NA
 #### **Extracting Single Values from Groups**
 - `first(x)`: Retrieves the first value in `x`.
 - `last(x)`: Retrieves the last value in `x`.
-- `unique(x)`: Returns unique values (useful if all values in a group are identical).
+
+
+::: {.callout-note}  
+`summarise()` is intended to return exactly one row per group. Avoid using `unique(x)` unless you know that each group contains exactly one distinct value. Otherwise, `unique(x)` may return multiple values, making it unsuitable for use within `summarise()`. 
+:::
 
 #### **Boolean and Logical Summaries**
 - `any(x)`: Returns `TRUE` if any value in `x` is `TRUE`.
@@ -120,19 +124,22 @@ dat <- data.frame(group = c("A", "A", "B", "B", "B"),
 dat %>%
   group_by(group) %>%
   summarise(sum_x = sum(x),
-            total = unique(total),  # Could have also used first() or last()
-            frac  = sum_x / total,  # Check that sum(x) == total
+            total = first(total),  # Could have also used last()
+            frac  = sum_x / total, # Check that sum(x) == total
             stat  = any(stat))
-```
-NOTE: In this example, `total` represents the sum of values within each group, so it should not be summed again. Since the rows are being collapsed, we need to explicitly tell `summarise()` how to retain a single value for the total column. Using `unique(total)` ensures we keep the intended group total, assuming it remains consistent within each group. Alternatively, `first(total)` or `last(total)` could also be used if the values are identical across rows.
+``` 
 
-## Other ways to use `group_by`
+In this example, `total` already represents the precomputed sum within each group, so it should not be summed again. Because `summarise()` collapses each group to a single row, we use `first(total)` (or `last(total)`) to retain one value from the total column. Unlike `unique(total)`, which may return multiple values, `first(total)` always returns a single value for a nonempty group. This makes it suitable for use within `summarise()`, which is intended to return one row per group. This approach assumes that total is consistent across observations within each group.
+
+Notice that `frac` is calculated using `sum_x` and `total`, two summary variables created earlier in the same `summarise()` operation. When working with a local data frame, `dplyr` allows newly created summary variables to be referenced in subsequent calculations within the same call.
+
+## Other ways to use `group_by()`
 
 The grouping operation does not always need to be followed by a summarization function. The `group_by()` function can also be used in conjunction with `mutate()` to perform calculations within each group while preserving the original number of rows.
 
 For example, you might use `mutate()` after `group_by()` to create group-relative values, like percentages or rankings within each category, or apply conditional transformations where the operation depends on the group a row belongs to.
 
-In the following example, the delay times are reported as the difference between delay time and the associate quarter's mean delay time.
+In the following example, the delay times are reported as the difference between delay time and the associated quarter's mean delay time.
 
 <img src="img/group_by_mutate.png" style="width: 60%; height: auto;">
 
@@ -142,29 +149,33 @@ df %>%
   mutate(Relative_delay = Delay - mean(Delay))
 ```
 
+Notice that each observation retains its original `Delay` value, while the new `Relative_delay` column indicates how far that observation falls above or below its quarter's average delay.
+
+Unlike `summarise()`, which typically removes at least one grouping level, `mutate()` preserves the existing grouping structure. Consequently, subsequent operations may continue to act on the same groups unless you explicitly remove the grouping using `ungroup()`.
+
 ## Ungrouping a dataframe in `dplyr`
 
 When using `group_by()` in dplyr, the behavior of `summarise()` depends on the number of grouping variables.
 
 ### Grouping by a Single Variable
 
-If you group by one variable, `summarise()` automatically removes the grouping after aggregation. For example:
+By default, when `summarise()` returns one row per group, it removes the last grouping level from the resulting data frame. Consequently, the number of grouping variables determines whether the output remains grouped.
 
 ```{r}
 mtcars %>% group_by(gear) %>% summarise(mpg = mean(mpg))
 ```
 
-In this case, the resulting data frame is ungrouped as `summarise()` drops the only grouping variable (gear). This is confirmed by the absence of any group in the table header.
+In this case, the resulting data frame is ungrouped because `summarise()` removes the grouping associated with `gear.` The `gear` column itself remains in the output.
 
 ### Grouping by Multiple Variables
 
-If you group by more than one variable, `summarise()` only removes the last grouping variable. For example
+If you group by more than one variable, `summarise()` only removes the last grouping variable. For example:
 
 ```{r}
 mtcars %>% group_by(am, gear) %>% summarise(mpg = mean(mpg))
 ```
 
-Here, the result remains grouped by `am` as only `gear` was removed from the grouping structure. You can confirm this by checking the table header or by using `group_vars()` on the dataframe.
+Here, the result remains grouped by `am`, as only `gear` was removed from the grouping structure. You can confirm this by checking the table header or by using `group_vars()` on the dataframe.
 
 ### Grouping and `mutate()`
 
@@ -176,9 +187,9 @@ mtcars %>% group_by(am, gear) %>% mutate(mpg_scaled = mpg / mean(mpg)) %>% head(
 
 In the output, the first few rows are displayed along with the header information, which confirms that the grouping variables (`am` and `gear`) remain intact.
 
-### Removing al grouping
+### Removing all grouping
 
-To ensure that the table is completely free of any grouping elements, use `ungroup`:
+To ensure that the table is completely free of any grouping elements, use `ungroup()`:
 
 ```{r}
 mtcars %>% group_by(am, gear) %>% summarise(mpg = mean(mpg)) %>% ungroup()
@@ -186,14 +197,46 @@ mtcars %>% group_by(am, gear) %>% summarise(mpg = mean(mpg)) %>% ungroup()
 
 Now, the resulting data frame has no remaining grouping structure.
 
+By default, `summarise()` drops only the last grouping variable when multiple groups are present (leaving `am` grouped in `mtcars %>% group_by(am, gear) %>% summarise(...))`, while `mutate()` preserves all grouping variables. You can avoid lingering groups directly—without a separate `ungroup()` step—in two ways: 
+
+- `.groups = "drop"` inside `summarise()`: Removes all grouping variables from the summarized output in one step.
+
+```{r}
+mtcars %>%
+  group_by(am, gear) %>%
+  summarise(mpg = mean(mpg), .groups = "drop")
+```
+
+- Per-operation grouping with `.by`: Passing `.by = ...` directly to `summarise()` or `mutate()` (which can take a single column or multiple columns via `c(...)`)
+ applies grouping only for that single verb and returns an ungrouped data frame.
+
+```{r}
+# Single grouping variable
+mtcars %>%
+  summarise(mpg = mean(mpg), .by = gear)
+
+# Multiple grouping variables (wrap in c())
+mtcars %>%
+  summarise(mpg = mean(mpg), .by = c(am, gear))
+
+# Also works with mutate() without leaving groups behind
+mtcars %>%
+  mutate(mpg_scaled = mpg / mean(mpg), .by = c(am, gear)) %>%
+  head()
+```
+
+::: {.callout-note}   
+Although `.by` provides a convenient alternative to `group_by()`, we will use `group_by()` in subsequent chapters because it makes the grouping operation more explicit and easier to recognize in a sequence of data manipulation steps. 
+:::
+
 ## A working example
 
-The data file  *FAO_grains_NA.csv* will be used in this exercise. This dataset consists of grain yield and harvest year by North American country. The dataset was downloaded from http://faostat3.fao.org/ in June of 2014. 
+The data file  *FAO_grains_NA.csv* will be used in this exercise. This dataset consists of grain yield and harvest year by North American country. The dataset was downloaded from https://www.fao.org/faostat/ in June of 2014. 
 
 Run the following line to load the FAO data file into your current R session.
 
 ```{r}
-dat <- read.csv("http://mgimond.github.io/ES218/Data/FAO_grains_NA.csv", header=TRUE)
+dat <- read.csv("https://mgimond.github.io/ES218/Data/FAO_grains_NA.csv", header=TRUE)
 ```
 
 Make sure to load the `dplyr` package before proceeding with the following examples. 
@@ -204,29 +247,21 @@ library(dplyr)
 
 ### Summarizing by crop type
 
-The `group_by` function will split any operations applied to the dataframe into groups defined by one or more columns. For example, if we wanted to get the minimum and maximum years from the `Year` column for which crop data are available *by crop type*, we would type the following:
+The `group_by()` function organizes observations into groups based on one or more variables. Subsequent operations, such as `summarise()` and `mutate()`, then perform their calculations separately within each group.
+
+For example, if we wanted to get the minimum and maximum years from the `Year` column for which crop data are available *by crop type*, we would type the following:
 
 ```{r}
 dat %>% 
   group_by(Crop) %>% 
-  summarise(yr_min = min(Year), yr_max=max(Year))
+  summarise(yr_min = min(Year), yr_max = max(Year))
 ```
 
 ### Count the number of records in each group
 
-In this example, we are identifying the number of records by `Crop` type. There are two ways this can be accomplished:
+In this example, we are identifying the number of records by `Crop` type. We can count the number of observations within each crop group using `group_by()` and `summarise()` together with `n()`. Alternatively, dplyr provides the convenient `count()` function, which combines the grouping and counting operations into a single step.
 
-```{r eval = FALSE}
-dat %>%
-  filter(Information == "Yield (Hg/Ha)", 
-         Year >= 2005 & Year <=2010, 
-         Country=="United States of America") %>%
-  group_by(Crop) %>%
-  count()
-```
-
-Or,
-
+- Using `group_by()` and `summarise()`: 
 ```{r}
 dat %>%
   filter(Information == "Yield (Hg/Ha)", 
@@ -236,7 +271,16 @@ dat %>%
   summarise(Count = n())
 ```
 
-The former uses the `count()` function and the latter uses the `summarise()` and `n()` functions.
+- Using `count()`: 
+```{r eval = FALSE}
+dat %>%
+  filter(Information == "Yield (Hg/Ha)", 
+         Year >= 2005 & Year <= 2010, 
+         Country == "United States of America") %>%
+  count(Crop, name = "Count")
+```
+
+Both approaches produce the same result. In the second example, the `Crop` argument identifies the variable used for grouping, while `name = "Count"` specifies the name of the resulting count column.
 
 ### Summarize by mean yield and year range
 
@@ -248,14 +292,18 @@ dat.grp <- dat %>%
          Year >= 2005 & Year <=2010, 
          Country=="United States of America") %>%
   group_by(Crop) %>%
-  summarise( Yield = mean(Value), `Number of Years` = max(Year) - min(Year)) 
+  summarise( Yield = mean(Value), `Year Span` = max(Year) - min(Year)) 
 
 dat.grp
 ```
 
-### Normalizing each value in a group by the group median
+Note that `Year Span` represents the difference between the maximum and minimum years, not the number of years represented in the dataset. For example, `2005` through `2010` spans five elapsed years but includes six calendar years.
 
-In this example, we are subtracting each value in a group by that group's median. This can be useful in identifying which year yields are higher than or lower than the median yield value within each crop group. We will concern ourselves with US yields only and sort the output by crop type. We'll save the output dataframe as `dat2`.
+### Median-centering each value in a group by the group median
+
+In this example, we will center the yield values within each crop group by subtracting the group's median yield from each observation. The resulting values indicate how far each observation falls above or below its crop's median yield.
+
+This transformation preserves the differences between observations within each group while shifting the group's median to zero. It can be useful when comparing departures from typical values across different groups.
 
 ```{r}
 dat2 <- dat %>% 
@@ -263,30 +311,25 @@ dat2 <- dat %>%
          Country == "United States of America") %>%
   select(Crop, Year, Value)                     %>%
   group_by(Crop)                                %>%
-  mutate(NormYield = Value - median(Value))     %>%
+  mutate(CenteredYield = Value - median(Value))     %>%
   arrange(Crop)
 ```
 
-Let's plot the normalized yields by year for `Barley` and add a `0` line representing the (normalized) central value.
+Let's plot the median-centered yields by year for `Barley`. The red horizontal line represents the median-centered value of zero.
 
 ```{r fig.width=5, fig.height=3,small.mar=TRUE}
-plot( NormYield ~ Year, dat2[dat2$Crop == "Barley",] )
+plot( CenteredYield ~ Year, dat2[dat2$Crop == "Barley",] )
 abline(h = 0, col="red")
 ```
 
-The relative distribution of points does not change, but the values do (they are re-scaled) allowing us to compare values based on some localized (group) context. This technique will prove very useful later in the course when EDA topics are explored.
+Median-centering shifts the values within each group without changing the differences between observations. This allows us to examine how individual values depart from their group's median. This technique will prove useful later in the course when we explore exploratory data analysis (EDA).
 
 ### `dplyr`'s output data structure
 
-Some of `dplyr`'s functions such as `group_by`/`summarise` generate a **tibble** data table. For example, the `dat.grp` object created in the last chunk of code is associated with a `tb_df` (a tibble).
+Many `dplyr` operations return a *tibble*, a modern variation of R's traditional data frame. Tibbles behave much like ordinary data frames but differ in certain aspects of printing and subsetting. For example, the `dat.grp` object created in the last chunk of code is associated with a `tbl_df` (a tibble).
 
 ```{r}
 class(dat.grp)
 ```
 
-A *tibble* table will behave a little differently than a *data frame* table when printing to a screen or subsetting its elements. In most cases, a tibble rendering of the table will not pose a problem in a workflow, however, this format may prove problematic with some older functions. To remedy this, you can force the `dat.grp` object to a standalone `dataframe` as follows:
-
-```{r}
-dat.df <- as.data.frame(dat.grp)
-class(dat.df)
-```
+Notice that `"data.frame"` appears among the classes associated with a tibble. This means that a tibble is also a type of data frame, which is why it works with most functions designed for traditional data frames.
