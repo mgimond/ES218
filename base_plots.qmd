@@ -1,3 +1,8 @@
+---
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
 
 # Base plotting environment
 
@@ -13,7 +18,12 @@ R_ver()
 
 -------------
 
-## Loading the data
+## Introduction
+
+R includes a built-in graphics system, commonly referred to as **base graphics**, that provides functions for creating and customizing plots without requiring additional packages. Base graphics are particularly useful for quick exploratory visualizations and offer direct control over graphical elements such as points, lines, axes, and labels. This chapter introduces selected base graphics functions commonly used in exploratory data analysis.
+
+
+## Data used in this chapter
 
 The data files used in this tutorial can be downloaded from the course's website as follows:
 
@@ -39,42 +49,43 @@ The `dat2` dataframe is a wide table representation of income by county and by v
 dat2[1:3, 1:7]
 ```
 
-&nbsp;&nbsp;
-
-## Base plotting functions
-&nbsp;&nbsp;
+## Creating plots
 
 ### Point and line plots
 
-The most commonly used plot function in R is `plot()` which is a generic function used for different plot types. For example, to plot male population median income (`dat2$B20004007`) vs female population median income (`dat2$B20004013`) for each county, type:
+One of the principal functions for creating graphics in base R is `plot()`. It is a generic function whose behavior depends on the type of object being plotted. 
+
+For example, to plot male population median income (`dat2$B20004007`) vs female population median income (`dat2$B20004013`) for each county, type:
 
 ```{r fig.height=3, fig.width=4, echo=2}
 OP <- par(mar=c(4,4,1,1))
-plot(B20004007 ~ B20004013, dat = dat2)
+plot(B20004007 ~ B20004013, data = dat2)
 par(OP)
 ```
 
-The above `plot` command takes two arguments: `B20004007 ~ B20004013` which is to be read as "*plot variable B20004007 as a function of B20004013*", and `dat = dat2` which tells the plot function which data frame to extract the variables from. Another way to call this command is to type:
+The above `plot` command supplies two arguments: `B20004007 ~ B20004013` which is to be read as "*plot variable B20004007 as a function of B20004013*", and `data = dat2` which tells the plot function which data frame to extract the variables from. 
+
+Another way to generate this output is to type:
 
 ```{r eval=FALSE}
 plot(dat2$B20004007 ~ dat2$B20004013)
 ```
 
-The `plot` function can take on many other arguments to help tweak the default plot options. For example, we may want to change the axis labels to something more descriptive than the table column names:
+The `plot` function can accept other arguments to help tweak the default plot options. For example, we may want to change the axis labels to something more descriptive than the table column names:
 
 ```{r fig.height=3, fig.width=4, echo=2}
 OP <- par(mar=c(4,4,1,1))
-plot(B20004007 ~ B20004013, dat = dat2, 
+plot(B20004007 ~ B20004013, data = dat2, 
       xlab = "Female median income ($)", 
       ylab = "Male median income ($)")
 par(OP)
 ```
 
-There are over 3000 observations in this dataset which makes it difficult the see what may be going on in the cloud of points. We can change the symbol type to solid fill,`pch = 20`, and set its color to 90% transparent (or 10% opaque) using the expression `col = rgb(0, 0, 0, 0.10)`. The `rgb()` function defines the intensities for each of the display's primary colors (on a scale of 0 to 1). The primary colors are red, green and blue. The forth value is optional and provides the fraction opaqueness with a value of `1` being completely opaque.
+There are over 3000 observations in this dataset which makes it difficult to see what may be going on in the cloud of points. We can change the symbol type to solid fill,`pch = 20`, and set its color to 90% transparent (or 10% opaque) using the expression `col = rgb(0, 0, 0, 0.10)`. The `rgb()` function defines the intensities for each of the display's primary colors (on a scale of 0 to 1). The primary colors are red, green and blue. The fourth value is optional and provides the opacity with a value of `1` being completely opaque.
 
 ```{r fig.height=3, fig.width=4, echo=2}
 OP <- par(mar=c(4,4,1,1))
-plot(B20004007 ~ B20004013, dat = dat2, 
+plot(B20004007 ~ B20004013, data = dat2, 
      xlab = "Female median income ($)", 
      ylab = "Male median income ($)", 
      pch = 20, col = rgb(0, 0, 0, 0.10) )
@@ -83,46 +94,46 @@ par(OP)
 
 The plot could use additional tweaking, but it may be best to build the plot from scratch as will be demonstrated a few sections down.
 
-By default, the `plot` command will plot points and not lines. To plot lines, add the `type="l"` parameter to the `plot` function. For example, to plot oats crop yield as a function of year from our `dat1w` dataset, type:
+By default, the `plot()` command will plot points and not lines. To plot lines, add the `type="l"` parameter to the `plot()` function. For example, to plot oats crop yield as a function of year from our `dat1w` dataset, type:
 
 ```{r fig.height=3, fig.width=4, echo=2}
 OP <- par(mar=c(4,4,1,1))
-plot(Oats ~ Year, dat = dat1w, type="l", 
+plot(Oats ~ Year, data = dat1w, type="l", 
      ylab = "Oats yield (Hg/Ha)" )
 par(OP)
 ```
 
-To plot both points and line, set the `type` parameter to `"b"` (for *both*). We'll also set the point symbol to `20`.
+To plot both points and lines, set the `type` parameter to `"b"` (for *both*). We'll also set the point symbol to `20`.
 
 ```{r fig.height=3, fig.width=4, echo=2}
 OP <- par(mar=c(4,4,1,1))
-plot(Oats ~ Year, dat = dat1w, type = "b", pch = 20, 
+plot(Oats ~ Year, data = dat1w, type = "b", pch = 20, 
      ylab = "Oats yield (Hg/Ha)" )
 par(OP)
 ```
 
-The `plot` command can only graph on variable. If you want to add another variable, you will need to call the `lines` function. We will assign a different line type to this second variable (`lty = 2`):
+To add another series to an existing plot, we can use the `lines()` function. Unlike `plot()`, which initializes a new plot, `lines()` adds a series to the current plotting region. We will assign a different line type to this second variable by setting`lty = 2`:
 
 ```{r fig.height=3, fig.width=4, echo=2:3,results='hold'}
 OP <- par(mar=c(4,4,1,1))
-plot(Oats ~ Year, dat = dat1w, type = "l", 
-     ylab = "Oats yield (Hg/Ha)" )
-lines(Barley ~ Year, dat = dat1w, lty = 2)
+plot(Oats ~ Year, data = dat1w, type = "l", 
+     ylab = "Crop yield (Hg/Ha)" )
+lines(Barley ~ Year, data = dat1w, lty = 2)
 par(OP)
 ```
 
-Note how the plot does not automatically re-scale to accommodate the new line. The plot is a static object meaning that we need to define the axes limits before calling the original plot function. Both axes limits can be set using the `xlim` and `ylim` parameters. We don't need to set the x-axis range since both variables cover the same year range. We will therefore only focus on the y-axis limits. We can grab both the minimum and maximum values for the variables `Oats` and `Barley` using the `range` function, then pass the range to the `ylim` parameter in the call to `plot`.
+Note how the plot does not automatically re-scale to accommodate the new line. The existing plot does not automatically adjust its axis limits. Both axes limits can be set using the `xlim` and `ylim` parameters. We don't need to set the x-axis range since both variables cover the same year range. We will therefore only focus on the y-axis limits. We can grab both the minimum and maximum values for the variables `Oats` and `Barley` using the `range()` function, then pass the range to the `ylim` parameter in the call to `plot()`.
 
 ```{r fig.height=3, fig.width=4, echo=2:4,results='hold'}
 OP <- par(mar=c(4,4,1,1))
 y.rng <- range( c(dat1w$Oats, dat1w$Barley) )
-plot(Oats ~ Year, dat = dat1w, type = "l", ylim = y.rng,
+plot(Oats ~ Year, data = dat1w, type = "l", ylim = y.rng,
      ylab = "Oats yield (Hg/Ha)")
-lines(Barley ~ Year, dat = dat1w, lty = 2)
+lines(Barley ~ Year, data = dat1w, lty = 2)
 par(OP)
 ```
 
-Point plots from different variables can also be combined into a single plot using the `points` function in lieu of the `lines` function. In the following example, male vs. female income for population having a high school degree (blue dots) and a Bachelor's degree (red dots) will be overlaid on the same plot. We'll also add a legend in the top-right corner.
+Point plots from different variables can also be combined into a single plot using the `points()` function in lieu of the `lines()` function. In the following example, male vs. female income for population having a high school degree (blue dots) and a Bachelor's degree (red dots) will be overlaid on the same plot. We'll also add a legend in the top-right corner.
 
 ```{r fig.height=3, fig.width=4, echo=2:12,results='hold'}
 OP <- par(mar=c(4,4,1,1))
@@ -130,13 +141,13 @@ y.rng <- range( c(dat2$B20004009, dat2$B20004011) , na.rm = TRUE)
 x.rng <- range( c(dat2$B20004015, dat2$B20004017) , na.rm = TRUE) 
 
 # Plot income for HS degree
-plot(B20004009 ~ B20004015, dat = dat2, pch = 20, col = rgb(0, 0, 1, 0.10),
+plot(B20004009 ~ B20004015, data = dat2, pch = 20, col = rgb(0, 0, 1, 0.10),
      xlab = "Female median income ($)", 
      ylab = "Male median income ($)", 
      xlim = x.rng, ylim = y.rng)
 
 # Add points for Bachelor's degree
-points(dat2$B20004011 ~ dat2$B20004017, dat = dat2, pch = 20, 
+points(dat2$B20004011 ~ dat2$B20004017, data = dat2, pch = 20, 
        col = rgb(1,0,0,0.10))
 
 # Add legend
@@ -145,13 +156,13 @@ legend("topright", c("HS Degree", "Bachelor's"), pch = 20,
 par(OP)
 ```
 
-The `na.rm = TRUE` option is added as a parameter in the `range` function to prevent an `NA` value in the data from returning an `NA` value in the range.
+The `na.rm = TRUE` option is added as a parameter in the `range()` function to prevent an `NA` value in the data from returning an `NA` value in the range.
 
 ### Customizing point symbols
 
 The point size can be adjusted using the `cex` argument. The default value is `1`. Values less than `1` decrease the point size, while values greater than `1` increase it. 
 
-Point symbols are defined by a numeric code. The following figure shows the list of point symbols available in R along with their numeric designation as used with the `pch` argument. The symbol's color can be defined using the `col` parameter. For symbols 21 through 25, which have a two-color scheme, `col` applies to the outline color (blue in the following figure) and `bg` parameter applies to the fill color (red in the following figure).
+Point symbols can be specified using numeric codes. The following figure shows the list of point symbols available in R along with their numeric designation as used with the `pch` argument. The symbol's color can be defined using the `col` parameter. For symbols 21 through 25, which have a two-color scheme, `col` applies to the outline color (blue in the following figure) and `bg` parameter applies to the fill color (red in the following figure).
 
 ```{r echo=FALSE, fig.height=3, fig.width=4}
 OP <- par(mar=c(0,0,0,2))
@@ -161,84 +172,35 @@ text(rep(1:5,5), rep(1:5, each = 5), as.character(1:25), pos=4)
 par(OP)
 ```
 
-### Defining colors
-
-In R, colors can be specified in several ways, including built-in color names, RGB values, and hexadecimal codes.
-
-#### Using built-in color names
-
-R provides a set of named colors that can be retrieved using the `colors()` function. These can be used directly in plotting functions. For example
-
-```{r fig.height= 0.8,  fig.width = 3.5, echo = 2}
-OP <- par(mar=c(2.5,0,0,0), yaxt = "n")
-barplot(rep(1, 5), col = c("red", "blue", "green", "orange", "purple"), 
-        names.arg = c("Red", "Blue", "Green", "Orange", "Purple"))
-par(OP)
-```
-
-#### Using the `rgb()` function
-
-Colors can also be defined using the `rgb(red, green, blue, alpha)` function where values for `red`, `green`, and `blue` are specified between 0 and 1. The argument `alpha` is optional and sets the color's transparency with `0` = fully transparent and `1` = fully opaque.
-
-```{r fig.height= 0.8,  fig.width = 3.5, echo = 2:4}
-OP <- par(mar=c(2.5,0,0,0), yaxt = "n")
-color_rgb <- c(rgb(1, 0, 0),      # Red
-               rgb(0, 0, 1),      # Blue
-               rgb(0, 1, 0),      # Green
-               rgb(1, 0.6, 0),    # Orange
-               rgb(0.6, 0.1, 0.9))  # Purple
-
-barplot(rep(1, length(color_rgb)), col = color_rgb, 
-        names.arg = c("Red", "Blue", "Green", "Orange", "Purple"))
-par(OP)
-```
-
-#### Using hexadecimal color codes
-
-Hexadecimal color codes represent colors using six-character strings prefixed with `#`, where the first two characters control red, the next two green, and the last two blue.
-
-```{r fig.height= 0.8,  fig.width = 3.5, echo = 2:4}
-OP <- par(mar=c(2.5,0,0,0), yaxt = "n")
-color_hex <- c("#FF0000",  # Red
-               "#0000FF",  # Blue
-               "#00FF00",  # Green
-               "#FF9900",  # Orange
-               "#991AE6")  # Purple
-
-barplot(rep(1, length(color_hex)), col = color_hex, 
-        names.arg = c("Red", "Blue", "Green", "Orange", "Purple"))
-par(OP)
-```
-
-### Customizing line symbols
+### Customizing line styles
 
 The line width can be adjusted using the `lwd` argument. The default value is `1`. Values less than `1` make the line thinner, while values greater than `1` make it thicker. 
 
-Line types can also be customized in the `plot` function using the `lty` argument. There are six different line types, each identified by a number:
+Line types can also be customized in the `plot()` function using the `lty` argument. R provides six standard *numbered* line types:
 
 ```{r echo=FALSE, fig.height=2, fig.width=2}
 OP <- par(mar=c(0,3,0,0))
-plot(0,pch='',xlab = NA, ylab = NA, axes = F, xlim=c(0,7), ylim=c(0,7))
-abline(h=1:6, lty=1:6)
-axis(2,at=1:6, as.character(1:6), col="white", las = 2)
+plot(0, pch ='',xlab = NA, ylab = NA, axes = F, xlim=c(0,7), ylim=c(0,7))
+abline(h = 1:6, lty = 1:6)
+axis(2, at = 1:6, as.character(1:6), col = "white", las = 2)
 par(OP)
 ```
 
 ### Boxplots
 
-A boxplot is one of many graphical tools used to summarize the distribution of a data batch. The graphic consists of a "box" that depicts the range covered by 50% of the data (aka the interquartile range, IQR), a horizontal line that displays the median, and "whiskers" that depict 1.5 times the IQR or the largest (for the top half) or smallest (for the bottom half) values.
+A boxplot summarizes the distribution of a dataset using a box that extends from the first quartile (Q1) to the third quartile (Q3), representing the middle 50% of the observations. The horizontal line inside the box represents the median. The whiskers extend to the most extreme observations within 1.5 times the interquartile range (IQR) of the corresponding quartile. Observations beyond the whiskers are plotted individually as potential outliers.
 
-For example, we can summarize the income range for all individuals as follows:
+For example, we can summarize the distribution of median incomes across counties as follows:
 
 ```{r fig.height=2.5, fig.width=2, echo=2}
 OP <- par(mar=c(0,2,0,0))
-boxplot(dat2$B20004001, na.rm = TRUE)
+boxplot(dat2$B20004001)
 par(OP)
 ```
 
-Note that the `boxplot` function has no option to specify the data frame as is the case with the `plot` function; we must therefore pass it both the data frame name and the variable as a single argument (i.e. `dat2$B20004001`). 
+When supplying a single numeric vector to `boxplot()`, we can use the `$` operator to extract the variable from its data frame. Alternatively, `boxplot()` supports a formula interface with a data argument, as demonstrated later.
 
-Several variables can be summarized on the same plot. 
+We can also compare the distributions of county median incomes for the total population, males, and females.
 
 ```{r fig.height=2.5, fig.width=3, echo=2}
 OP <- par(mar=c(2,2,1,2))
@@ -249,7 +211,7 @@ par(OP)
 
 The `names` argument labels the x-axis and the `main` argument labels the plot title.
 
-The outliers can be removed from the plot, if desired, by setting the `outline` parameter to `FALSE`:
+Setting `outline = FALSE` suppresses the display of individual outlier points. It does not remove these observations from the dataset or change the underlying boxplot statistics.
 
 ```{r fig.height=2.5, fig.width=3, echo=2}
 OP <- par(mar=c(2,2,1,2))
@@ -288,7 +250,7 @@ par(OP)
 
 where `~ Crop` tells the function to split the boxplots across unique `Crop` levels.
 
-One can order the boxplots based on the median values. By default, `boxplot` will order the boxplots following the factor's level order. In our example, the crop levels are ordered alphabetically. To reorder the levels following the median values of yields across each level, we can use the `reorder()` function:
+We can order the boxplots based on the median values. By default, `boxplot()` will order the boxplots following the factor's level order. In our example, the crop levels are ordered alphabetically. To reorder the levels following the median values of yields across each level, we can use the `reorder()` function:
 
 ```{r}
 dat1l$Crop.ord <- reorder(dat1l$Crop, dat1l$Yield, median)
@@ -312,8 +274,7 @@ boxplot(Yield ~ Crop.ord, dat1l)
 par(OP)
 ```
 
-
-Alternatively, you could have embedded the `reorder` function directly in the plotting function.
+Alternatively, you could have embedded the `reorder()` function directly in the plotting function.
 
 ```{r fig.height=2.5, fig.width=5, echo=2}
 OP <- par(mar=c(2,2,1,1))
@@ -321,9 +282,11 @@ boxplot(Yield ~ reorder(Crop, Yield, median), dat1l)
 par(OP)
 ```
 
+Boxplots will be covered in greater detail in [chapter 17](univariate_plots.html#boxplots).
+
 ### Histograms
 
-The histogram is another form of data distribution visualization. It consists of partitioning a batch of values into intervals of equal length then tallying their count in each interval. The height of each bar represents these counts. For example, we can plot the histogram of maize yields using the `hist` function as follows:
+The histogram is another form of data distribution visualization. It typically divides the range of a numeric variable into intervals, or bins, and displays the distribution of observations across those intervals. The height of each bar represents these counts. For example, we can plot the histogram of maize yields using the `hist()` function as follows:
 
 ```{r fig.height=2.5, fig.width=4, echo=2}
 OP <- par(mar=c(4,4,1,1))
@@ -341,13 +304,13 @@ hist(dat1w$Maize, xlab = "Maize", main = NA, breaks = 10)
 par(OP)
 ```
 
-The documentation states that the breaks value *"is a suggestion only as the breakpoints will be set to `pretty` values"*. `pretty` refers to a function that rounds values to powers of 1, 2 or 5 times a power of 10.
+The documentation states that the breaks value *"is a suggestion only as the breakpoints will be set to `pretty` values"*. The `pretty()` function selects conveniently rounded breakpoints, typically using intervals based on multiples of `1`, `2,` or `5 `times a power of `10`.
 
 If you want total control of the bin numbers, manually create the breaks as follows:
 
 ```{r fig.height=2.5, fig.width=4, echo=2:7}
-OP <- par(mar=c(4,4,1,1))
-n <- 10  # Define the number of bin
+OP <- par(mar=c(4, 4, 1, 1))
+n <- 10  # Define the number of bins
 minx <- min(dat1w$Maize, na.rm = TRUE)
 maxx <- max(dat1w$Maize, na.rm = TRUE)
 bins <- seq(minx, maxx, length.out = n +1)
@@ -356,45 +319,73 @@ hist(dat1w$Maize, xlab = "Maize", main = NA, breaks = bins)
 par(OP)
 ```
 
+Histograms will be covered in greater detail in [chapter 17](univariate_plots.html#histograms).
 
 ### Density plot
 
-Histograms have their pitfalls. For example, the number of bins can drastically affect the appearance of a distribution. One alternative is the density plot which, for a series of x-values, computes the density of observations at each x-value. This generates a "smoothed" distribution of values.
+Histograms are useful for visualizing distributions, but their appearance can change considerably depending on the number and placement of bins. An alternative is a kernel density plot, which provides a smooth estimate of a variable's distribution.
 
-Unlike the other plotting functions, `density` does not generate a plot but instead, it generates a list object. The output of `density` can be wrapped with a `plot` function to generate the plot.
+The `density()` function computes this estimate but does not generate a plot directly. Instead, it returns an object containing the estimated density values, which can then be displayed using `plot()`.
 
 ```{r fig.height=2.5, fig.width=4, echo=2:3}
-OP <- par(mar=c(4,4,1,1))
+OP <- par(mar=c(4, 4, 1, 1))
 dens <- density(dat1w$Maize)
 plot(dens, main = "Density distribution of Maize yields")
 par(OP)
 ```
 
-You can control the bandwidth using the `bw` argument. For example:
+The bandwidth controls the amount of smoothing: smaller bandwidths reveal more local variation, while larger bandwidths produce smoother curves. For example:
 
 ```{r fig.height=2.5, fig.width=4, echo=2:3}
-OP <- par(mar=c(4,4,1,1))
+OP <- par(mar=c(4, 4, 1, 1))
 dens <- density(dat1w$Maize, bw = 4000)
 plot(dens, main = "Density distribution of Maize yields")
 par(OP)
 ```
 
-The bandwidth parameter adopts the variable's units.
+The bandwidth is expressed in the same units as the variable being analyzed.
+
+Density plots will be covered in greater detail in [chapter 17](univariate_plots.html#density-plots).
 
 ## Customizing plots
 
+### Defining colors
+
+In R, colors can be specified in several ways, including built-in color names, RGB values, and hexadecimal codes.
+
+- **Named colors**: R provides a collection of predefined color names, such as "red", "blue", and "orange". The complete list can be retrieved using `colors()`. 
+- **RGB colors**: The `rgb()` function defines colors by specifying the intensity of red, green, and blue components, each ranging from `0` to `1`. An optional fourth argument, alpha, controls opacity, where 0 is fully transparent and 1 is fully opaque. 
+- **Hexadecimal colors**: Colors can also be represented using six-character hexadecimal codes preceded by `#`. Each pair of characters represents the intensity of red, green, and blue, respectively, using values from `00` to `FF`.
+
+The following example demonstrates three different ways of specifying the same color. Although each expression uses a different format, all three produce identical red bars.
+
+```{r fig.height = 1, fig.width = 3, echo=2:4}
+OP <- par(mar=c(2, 0, 0, 0))
+cols <- c(
+  "red",           # Named color
+  rgb(1, 0, 0),    # RGB color
+  "#FF0000" )      # Hexadecimal color
+
+barplot(rep(1, 3), col = cols, names.arg = c("Named", "RGB", "Hex"))
+par(OP)
+```
+
+Although the colors are specified using different methods, R treats them in the same way when creating a plot. You can therefore use whichever method is most convenient, or mix these methods within the same plot, as demonstrated above.
+
+### Customizing axes and labels
+
 So far, you have learned how to customize point and line symbols, but this may not be enough. You might want to modify other graphic elements such as the axes layout and label formats for publication. Let's see how we can further customize a plot of median income  for male and female population having attained a HS degree.
 
-First, we plot the points but omit the axes and its labels with the parameters `axes = FALSE, xlab = NA, ylab = NA`. We will want both axes to cover the same range of values, so we will use the `range` function to find min and max values for both male and female incomes.
+First, we plot the points without displaying the axes or their labels. We accomplish this using `axes = FALSE`, `xlab = ""`, and `ylab = ""`.We will want both axes to cover the same range of values, so we will use the `range()` function to find min and max values for both male and female incomes.
 
-Next, we draw the x axis using the `axis` function. The first parameter to this function is a number that indicates which axis is to be drawn (i.e. 1=bottom x, 2=left y, 3=top x and 4=right y). We will then use the `mtext` function to place the axis label under the axis line.
+Next, we draw the x axis using the `axis()` function. The first parameter to this function is a number that indicates which axis is to be drawn (i.e. 1=bottom x, 2=left y, 3=top x and 4=right y). We will then use the `mtext()` function to place the axis label under the axis line.
 
 ```{r customplot, fig.height=3, fig.width=4, echo=c(-1,-12)}
-OP <- par(mar=c(4,4,1,4))
+OP <- par(mar = c(4, 4, 1, 4))
 # Plot the points without the axes
 rng <- range(dat2$B20004009, dat2$B20004015, na.rm = TRUE)
-plot(B20004009 ~ B20004015, dat = dat2, pch = 20, col = rgb(0,0,0,0.15), 
-     xlim = rng, ylim = rng, axes = FALSE, xlab = NA, ylab = NA )
+plot(B20004009 ~ B20004015, data = dat2, pch = 20, col = rgb(0, 0, 0, 0.15), 
+     xlim = rng, ylim = rng, axes = FALSE, xlab = "", ylab = "" )
 
 # Plot the x-axis
 lab <- c("5,000", "25,000", "45,000", "$65,000")
@@ -405,81 +396,83 @@ mtext("Female median income (HS degree)", side = 1, line = 2)
 par(OP)
 ```
 
-Next, we will tackle the y-axis. We will rotate both the tic labels and axis label horizontally and place the axis label at the top of the axis. This will involve a different approach to that used for the x-axis. First, we need to identify each plot region's corner coordinate values using the `par` function. Second, we will use the `text` function instead of the `mtext` function to place the axis label.
+Next, we will customize the y-axis by displaying its tick labels horizontally and positioning a horizontal axis label above the plotting region. This requires a slightly different approach from the one used for the x-axis. First, we need to identify each plot region's corner coordinate values using the `par()` function. Second, we will use the `text()` function instead of the `mtext()` function to place the axis label.
 
-First, let's plot the y-axis with the custom tic labels.
+First, let's plot the y-axis with the custom tick labels.
 
 ```{r, fig.height=3, fig.width=4, echo=c(-1:-9,-12)}
 OP <- par(mar=c(4,4,1,4))
 # Plot the points without the axes
 rng <- range(dat2$B20004009, dat2$B20004015, na.rm=TRUE)
-plot(B20004009 ~ B20004015, dat = dat2, pch = 20, col = rgb(0,0,0,0.10), 
+plot(B20004009 ~ B20004015, data = dat2, pch = 20, col = rgb(0, 0, 0, 0.10), 
      xlim = rng, ylim = rng, axes = FALSE, xlab = NA, ylab = NA )
 # Plot the x-axis
 lab <- c("5,000", "25,000", "45,000", "$65,000")
-axis(1, at = seq(5000,65000, length.out = 4),  label = lab)
+axis(1, at = seq(5000, 65000, length.out = 4),  label = lab)
 # Plot x label
 mtext("Female median income (HS degree)", side = 1, line = 2)
 # Plot the y-axis
-axis(2, las = 1, at = seq(5000,65000, length.out = 4), label = lab)
+axis(2, las = 1, at = seq(5000, 65000, length.out = 4), label = lab)
 par(OP)
 ```
 
 Now let's extract the plot's corner coordinate values.
 
 ```{r, fig.show='hide', echo=c(-1:-4, -7)}
-OP <- par(mar=c(4,4,1,4))
+OP <- par(mar=c(4, 4, 1, 4))
 # Plot the points without the axes
-rng <- range(dat2$B20004009, dat2$B20004015, na.rm=TRUE)
-plot(B20004009 ~ B20004015, dat=dat2, pch=20, col=rgb(0,0,0,0.10), 
-     xlim=rng, ylim=rng, axes = FALSE, xlab = NA, ylab = NA )
+rng <- range(dat2$B20004009, dat2$B20004015, na.rm = TRUE)
+plot(B20004009 ~ B20004015, dat = dat2, pch = 20, col = rgb(0,0,0,0.10), 
+     xlim = rng, ylim = rng, axes = FALSE, xlab = NA, ylab = NA )
 loc <- par("usr")
 loc
 par(OP)
 ```
 
-The corner location coordinate values are in the plot's x and y units. We want to place the label in the upper left hand corner whose coordinate values are `loc[1]=` `r loc[1]` and `loc[2]=` `r loc[2]`.
+The `par("usr")` function call returns the minimum and maximum coordinates of the plotting region in the order `xmin`, `xmax`, `ymin`, and `ymax.` To position our label near the upper-left corner, we use `loc[1]` for the x-coordinate and `loc[4]` for the y-coordinate.
 
 ```{r, fig.height=3.5, fig.width=4, echo=12}
-OP <- par(mar=c(4,4,3,4))
+OP <- par(mar=c(4, 4, 3, 4))
 # Plot the points without the axes
-rng <- range(dat2$B20004009, dat2$B20004015, na.rm=TRUE)
-plot(B20004009 ~ B20004015, dat=dat2, pch=20, col=rgb(0,0,0,0.10), 
-     xlim=rng, ylim=rng, axes = FALSE, xlab = NA, ylab = NA )
+rng <- range(dat2$B20004009, dat2$B20004015, na.rm = TRUE)
+plot(B20004009 ~ B20004015, dat = dat2, pch = 20, col = rgb(0,0,0,0.10), 
+     xlim = rng, ylim = rng, axes = FALSE, xlab = NA, ylab = NA )
 # Plot the x-axis
 lab <- c("5,000", "25,000", "45,000", "$65,000")
-axis(1, at=seq(5000,65000, length.out=4),  label=lab)
+axis(1, at = seq(5000, 65000, length.out = 4),  label = lab)
 # Plot x label
-mtext("Female median income (HS degree)", side=1, line=2)
+mtext("Female median income (HS degree)", side = 1, line = 2)
 # Plot the y-axis
-axis(2, las=1, at=seq(5000,65000, length.out=4), label=lab)
+axis(2, las = 1, at = seq(5000, 65000, length.out = 4), label = lab)
 text(loc[1], loc[4], "Male median\nincome", pos = 3, adj = 1, xpd = TRUE)
 par(OP)
 ```
 
 
-The string `\n` in the text `"Median\nIncome"` is interpreted in R as being a carriage return--i.e it forces the text that follows this string to be printed on the next line. The other parameters of interest are `pos` and `adj` that position and adjust the label location (type `?axis` for more information on axis parameters) and the parameter `xpd=TRUE` allows for the `text` function to display text outside of the plot region.
+The string `\n` in the text `"Median\nIncome"` is interpreted in R as being a newline character--i.e it forces the text that follows this string to be printed on the next line. The other parameters of interest are `pos` and `adj` that position and adjust the label location (type `?text` for more information on its parameters) and the parameter `xpd = TRUE` allows for the `text` function to display text outside of the plot region.
 
-## R colors palettes
+### R color palettes
 
-R has built-in color palettes that can be used in your plotting functions. Note that the palettes are finite implying that if you have more unique categories than unique colors in a given palette, R will recycle the colors starting with the first color.
+The choice of color palette depends on the type of data being represented. **Qualitative** palettes are appropriate for categorical variables, **sequential** palettes for ordered numeric values, and **diverging** palettes for numeric values that vary around a meaningful midpoint.
+
+R provides several built-in color palettes that can be used in plotting functions. The palettes available through `palette()` contain a fixed number of colors. When numeric color indices exceed the number of available colors, R cycles through the palette again. Other functions, introduced later in this section, allow us to generate a specified number of colors.
 
 The built-in palettes are listed below:
 
 ```{r echo = FALSE, fig.width = 8, fig.height=5, message=FALSE}
 library(ggplot2)
-cols <- sapply(palette.pals(), palette.colors, n= NULL, recycle = FALSE)
+cols <- sapply(palette.pals(), palette.colors, n = NULL, recycle = FALSE)
 cols.df <- data.frame(ID = rep(names(cols), sapply(cols, length)),
            Obs = unlist(cols))
 cols.df$ID <- factor(cols.df$ID,names(cols) )
 
-ggplot(cols.df) + aes(x=ID) + 
-  geom_dotplot(fill=cols.df$Obs,col=cols.df$Obs) + coord_flip() +
+ggplot(cols.df) + aes(x = ID) + 
+  geom_dotplot(fill = cols.df$Obs, col = cols.df$Obs) + coord_flip() +
   theme_classic() +
-  theme(axis.line = element_blank(), 
-        axis.title = element_blank(),
+  theme(axis.line   = element_blank(), 
+        axis.title  = element_blank(),
         axis.text.x = element_blank(),
-        axis.ticks = element_blank())
+        axis.ticks  = element_blank())
 ```
 
 The default palette is `R4`.
@@ -487,103 +480,115 @@ The default palette is `R4`.
 For example, the following generates a point plot using the first 5 colors of `R4`.
 
 ```{r fig.height = 1, fig.width = 3, echo = 2 }
-OP <- par(mar = c(1,1,0,0), fg = "grey")
-plot(1:5, rep(1,5), type = "p", pch = 16, cex = 3, col = 1:5)
+OP <- par(mar = c(1, 1, 0, 0), fg = "grey")
+plot(1:5, rep(1, 5), type = "p", pch = 16, cex = 3, col = 1:5)
 par(OP)
 ```
 
 To change palette, you will need to pass the palette name as a parameter to the `palette()` function. For example, to color the points using the `Accent` palette, type:
 
 ```{r fig.height = 1, fig.width = 3, echo = 2:3 }
-OP <- par(mar = c(1,1,0,0), fg = "grey")
+OP <- par(mar = c(1, 1, 0, 0), fg = "grey")
 palette("Accent")
-plot(1:5, rep(1,5), type = "p", pch = 16, cex = 3, col = 1:5)
+plot(1:5, rep(1, 5), type = "p", pch = 16, cex = 3, col = 1:5)
 par(OP)
 ```
 
-To revert back to the default palette, reset the palette via the `palette("R4")` command.
+To restore R's default color palette, use `palette("R4")`.
+
+::: {.callout-note}
+**Restoring the original color palette** <br>
+The `palette()` function changes the color palette for the entire R session. Rather than assuming that `"R4"` was the original palette, it is good practice to save the current palette before changing it and restore it afterward.
+
+```{r eval=FALSE}
+# Save the current palette
+old_pal <- palette()
+
+# Change the palette
+palette("Accent")
+
+plot(1:5, rep(1, 5), pch = 16, cex = 3, col = 1:5)
+
+# Restore the original palette
+palette(old_pal)
+``` 
+
+This ensures that any previously selected color palette is restored, regardless of which palette was active before the change.
+:::
 
 You can also create a continuous color scheme using R's built-in color ramp tools.
 
-A flexible color ramp function is `colorRampPalette`. It takes as arguments the desired sequence of colors and the number of unique color swatches. For example, to generate 20 color swatches that range from blue to white to red, type:
+The `colorRampPalette()` function allows you to create a custom color gradient by specifying two or more colors. It returns a function that can generate any requested number of colors along that gradient. For example, to generate 20 color swatches that range from blue to white to red, type:
 
 ```{r fig.height = 1, fig.width = 6, echo = 2:3 }
-OP <- par(mar = c(1,1,0,0), fg = "grey")
+OP <- par(mar = c(1, 1, 0, 0), fg = "grey")
 col1 <- colorRampPalette(c("blue", "white", "red"))(20)
-plot(1:20, rep(1,20), type = "p", pch = 16, cex = 3, col = col1)
+plot(1:20, rep(1, 20), type = "p", pch = 16, cex = 3, col = col1)
 par(OP)
 ```
 
-You also have access to built-in color ramp functions. These include `terrain.colors`, `heat.colors`, `rainbow`, `cm.colors` and `topo.colors`. These functions take as arguments the number of colors to generate. For example, to generate 20 shades of `terrain.colors` type:
+In this example, the first set of parentheses defines the colors used in the gradient, while `(20)` specifies the number of colors to generate.
+
+You also have access to built-in color ramp functions. These include `terrain.colors()`, `heat.colors()`, `rainbow()`, `cm.colors()` and `topo.colors()`. These functions take as arguments the number of colors to generate. For example, to generate 20 colors using `terrain.colors()` type:
 
 ```{r fig.height = 1, fig.width = 6, echo = 2:3 }
-OP <- par(mar = c(1,1,0,0), fg = "grey")
+OP <- par(mar = c(1, 1, 0, 0), fg = "grey")
 col2 <- terrain.colors(20)
-plot(1:20, rep(1,20), type = "p", pch = 16, cex = 3, col = col2)
+plot(1:20, rep(1, 20), type = "p", pch = 16, cex = 3, col = col2)
 par(OP)
 ```
 
-You can also leverage the built-in perceptually-based HCL color schemes. These schemes include `qualitative`, `sequential` and `diverging`. For example, to list the color palettes associated with a divergent color scheme, type:
+R also provides perceptually based color palettes through the **HCL color space** (hue, chroma, and luminance). These palettes are designed to produce more consistent perceptual differences between colors and include qualitative, sequential, and diverging schemes. For example, to list the color palettes associated with a `diverging` color scheme, type:
 
 ```{r}
 hcl.pals("diverging")
 ```
 
-You can then pass any one of the listed color palettes to the `hcl.colors` function. The function takes two arguments: the desired number of color swatches and the color palette name. For example, to create the `"Vik"` divergent color scheme (note the upper-case `V`), type:
+You can then pass any one of the listed color palettes to the `hcl.colors()` function. The function takes two arguments: the desired number of color swatches and the color palette name. For example, to create the `"Vik"` diverging color scheme (note the upper-case `V`), type:
 
 ```{r fig.height = 1, fig.width = 6, echo = 2:3 }
-OP <- par(mar = c(1,1,0,0), fg = "grey")
+OP <- par(mar = c(1, 1, 0, 0), fg = "grey")
 col2 <- hcl.colors(20, "Vik")
-plot(1:20, rep(1,20), type = "p", pch = 16, cex = 3, col = col2)
+plot(1:20, rep(1, 20), type = "p", pch = 16, cex = 3, col = col2)
 par(OP)
 ```
 
+## Exporting plots to graphics files
 
+You might need to export your plots as standalone image files for publications. R will export to many different raster image file formats such as jpg, png, gif and tiff, and several vector file formats such as PostScript, svg and PDF. 
 
-## Exporting plots to image file formats
+When exporting graphics, you can specify dimensions such as width and height. For raster formats such as TIFF and PNG, you can also control image resolution. Vector formats such as PDF preserve graphical elements independently of a fixed pixel resolution.
 
-You might need to export your plots as standalone image files for publications. R will export to many different raster image file formats such as jpg, png, gif and tiff, and several vector file formats such as PostScript, svg and PDF. You can specify the image resolution (in dpi), the image height and width, and the size of the margins.
-
-The following example saves the last plot as an uncompressed tiff file with a 5"x6" dimension and a resolution of 300 dpi. This is accomplished by simply book-ending the plotting routines between the `tiff()` and `dev.off()` functions:
+The following example creates a `TIFF` image by opening a graphics device with `tiff()`, executing the plotting commands, and closing the device with `dev.off()`.
 
 ```{r, eval=FALSE}
 tiff(filename = "fig1.tif", width = 5, height = 6, units = "in",
      compression = "none", res = 300)
-
-  # Plot the points without the axes
   rng <- range(dat2$B20004009, dat2$B20004015, na.rm = TRUE)
-  plot(B20004009 ~ B20004015, dat = dat2, pch = 20, col = rgb(0,0,0,0.10), 
-       xlim = rng, ylim = rng, axes = FALSE, xlab = NA, ylab = NA )
-  # Plot the x-axis
+  plot(B20004009 ~ B20004015, data = dat2, pch = 20, col = rgb(0,0,0,0.10), 
+       xlim = rng, ylim = rng, axes = FALSE, xlab = "", ylab = "" )
   lab <- c("5,000", "25,000", "45,000", "$65,000")
-  axis(1, at = seq(5000,65000, length.out = 4),  label = lab)
-  # Plot x label
+  axis(1, at = seq(5000, 65000, length.out = 4),  label = lab)
   mtext("Female median income (HS degree)", side = 1, line = 2)
-  # Plot the y-axis
-  axis(2, las = 1, at = seq(5000,65000, length.out = 4), label = lab)
+  axis(2, las = 1, at = seq(5000, 65000, length.out = 4), label = lab)
+  loc <- par("usr")
   text(loc[1], loc[4], "Male median\nincome", pos = 3, adj = 1, xpd = TRUE)
-
 dev.off()
 ```
 
-To save the same plot to a pdf file format, simply substitute `tiff()` with `pdf()` and adjust the parameters as needed:
+To save the same plot to a PDF file format, simply substitute `tiff()` with `pdf()` and adjust the parameters as needed:
 
 ```{r, eval=FALSE}
 pdf(file = "fig1.pdf", width = 5, height = 6)
-
-  # Plot the points without the axes
   rng <- range(dat2$B20004009, dat2$B20004015, na.rm = TRUE)
-  plot(B20004009 ~ B20004015, dat = dat2, pch = 20, col = rgb(0,0,0,0.15), 
-       xlim = rng, ylim = rng, axes = FALSE, xlab = NA, ylab = NA )
-  # Plot the x-axis
+  plot(B20004009 ~ B20004015, data = dat2, pch = 20, col = rgb(0,0,0,0.15), 
+       xlim = rng, ylim = rng, axes = FALSE, xlab = "", ylab = "" )
   lab <- c("5,000", "25,000", "45,000", "$65,000")
-  axis(1, at = seq(5000,65000, length.out=4),  label = lab)
-  # Plot x label
+  axis(1, at = seq(5000, 65000, length.out = 4),  label = lab)
   mtext("Female median income (HS degree)", side = 1, line = 2)
-  # Plot the y-axis
-  axis(2, las = 1, at = seq(5000,65000, length.out = 4), label = lab)
+  axis(2, las = 1, at = seq(5000, 65000, length.out = 4), label = lab)
+  loc <- par("usr")
   text(loc[1], loc[4], "Male median\nincome", pos = 3, adj = 1, xpd = TRUE)
-
 dev.off()
 ```
 
