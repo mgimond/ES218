@@ -11,6 +11,10 @@ pkg_ver(c("lattice"))
 
 ---------
 
+## Introduction
+
+The `lattice` package provides an alternative graphics system in R based on **Trellis** displays. Although this package is no longer used in this course, this chapter is retained as a reference for readers interested in exploring legacy R graphics code or working with existing lattice-based visualizations.
+
 ## Data
 
 The data files used in this tutorial can be downloaded from the course's website as follows:
@@ -31,7 +35,9 @@ head(dat2c, 3)
 
 ## The `lattice` package
 
-The `lattice` package is an implementation of the **Trellis** display (or multi-panel display) used to visualize multivariate data or, more specifically, to visualize the dependencies and interactions between multiple variables. For example, the following lattice (or Trellis) plot displays the counts of people (grouped by gender, adult/child and economic status or crew) who perished on the Titanic.  
+A key feature of Trellis graphics is **conditioning**, which allows plots to be displayed separately for different values or levels of one or more variables. 
+
+For example, the following lattice (or Trellis) plot displays the counts of people (grouped by gender, adult/child and economic status or crew) who perished on the Titanic.  
 
 ```{r echo=FALSE, fig.height=3, fig.width=5, cache=FALSE}
 library(lattice)
@@ -76,7 +82,7 @@ densityplot( ~ Yield | Crop, dat1l, plot.points = "", layout = c(5, 1))
 
 The `layout=c(5,1)` parameter instructs the lattice function to layout the panels along 5 columns and 1 row. If you wanted the plots to be displayed in 5 rows and 1 column you would simply type `layout=c(1,5)`.
 
-The first thing to note is that the x-axis range is the same for all five plots. At first, this may seem as an inefficient use of the range of x values--for example, the buckwheat density plot is squeezed in the left-hand side of the plot, but it is important to understand the purpose of a trellis plot: **to facilitate comparison of plots**. By ensuring that all scale ranges remain the same, we can easily compare the plot shape. In the above plot, it is clear that the yield of buckwheat remains consistent across the years compared to Maize which displays the greatest variability across the years.
+By keeping the axis scales consistent across panels, we can more easily compare the distributions of yields among crops. For example, buckwheat yields exhibit relatively little variability, as indicated by their narrow density distribution, whereas maize yields exhibit substantially greater variability.
 
 The `lattice` package also has a histogram function:
 
@@ -84,14 +90,13 @@ The `lattice` package also has a histogram function:
 histogram( ~ Yield | Crop, dat1l, plot.points = "", nint = 20, layout = c(5, 1))
 ```
 
-Note the importance of having a table shaped in "long form". The density plots are conditioned on *crop type* which requires that crop type be treated as different values of a same variable (i.e. column `Crop` in `dat1l`). The above plot could not be generated had crop types been treated as variables (i.e. columns) as in `dat1w`.
+The conditioning approach used here requires the data to be in long form, with crop types represented as values in a single variable (`Crop`). In the wide-form dataset (`dat1w`), each crop occupies a separate column, so this conditioning formula cannot be used directly.
 
-You can also compare the distributions to a *normal* distribution (i.e. a Q-Q plot):
+We can also use quantile-quantile (Q-Q) plots to assess how closely the distribution of yields for each crop resembles a normal distribution:
 
 ```{r fig.height=3, fig.width=7, warning=FALSE, cache=FALSE}
 qqmath( ~ Yield | Crop, dat1l, plot.points = "", layout = c(5, 1))
 ```
-
 
 Boxplots are another popular way to view the distribution of values. In the following example, we create boxplots of income values as a function of gender (`value ~ Gender`) and condition this comparison  on educational levels (` | Level`). Since the variable `Gender` contains three unique values (`M`, `F` and `All`) we will remove all records tied to the whole population (`All`) by passing a condition, `dat2b$Gender != "All"` (where `!=` is interpreted as "not equal to"), to the `dat2b` index.
 
@@ -101,13 +106,13 @@ bwplot(value ~ Gender | Level, dat2b[dat2b$Gender != "All",] , layout = c(6,1))
 
 Note that `bwplot` automatically orders the conditional variable lexicographically unless the variable's order is defined by its levels (the latter being the case in this example). 
 
-We may remove the outliers by passing the `do.out = FALSE` parameter to `bwplot`:
+We can suppress the display of outliers by passing `do.out = FALSE` to `bwplot()`:
 
 ```{r fig.height=3, fig.width=7, warning=FALSE, cache=FALSE}
 bwplot(value ~ Gender | Level, dat2b[dat2b$Gender != "All",] , layout = c(6,1), do.out = FALSE)
 ```
 
-But note that the y-axis range still reflects the outlier values. We will need to explicitly define the y limits using the `ylim=` parameter.
+Notice that the y-axis range still reflects the outlier values, even though these points are no longer displayed. We can adjust the displayed range by explicitly specifying the y-axis limits using `ylim.`
 
 ```{r fig.height=3, fig.width=7, warning=FALSE, cache=FALSE}
 bwplot(value ~ Gender | Level, dat2b[dat2b$Gender != "All",] , layout = c(6,1), do.out = FALSE, ylim=c(0,125000))
@@ -115,18 +120,18 @@ bwplot(value ~ Gender | Level, dat2b[dat2b$Gender != "All",] , layout = c(6,1), 
 
 
 ## Visualizing multivariate data
-&nbsp;&nbsp;
 
 ### Basic line plots
 
-The Lattice package allows us to plot several variables on a same plot. For example, we can plot yields vs year for each crop on a same plot:
+The `lattice` package allows us to display several variables on the same plot. For example, we can plot yields vs year for each crop on a same plot:
+
 ```{r fig.height=4, fig.width=6, warning=FALSE, cache=FALSE}
 xyplot(Barley + Buckwheat + Maize + Oats + Rye ~ Year , dat1w, type = "o", pch=20,
         auto.key = list(lines = TRUE, space = "right"),
         main = "Grain yield", ylab = "Yield", xlab = "Year")
 ```
 
-Note the use of the wide version (`dat1w`) of the original `dat1` dataset. Each crop is treated as its own variable (column) and is added to the plot using the `+` symbol.
+Note the use of the wide version (`dat1w`) of the original `dat1` dataset. Each crop is represented by a separate column, and the `+` operator specifies the variables to include in the plot.
 
 We can also split the plots across a Trellis system by conditioning yields on crop type. But this now requires  the use of the long form of the data (i.e. `dat1l`). The next plot also differs from the previous plot in that we substitute a point-line symbol (`type="o"`) with a line symbol only (`type="l"`).
 
@@ -137,7 +142,9 @@ xyplot(Yield ~ Year | Crop, dat1l, type = "l", pch=20, layout=c(5,1),
 
 ### Scatter plots
 
-One key benefit of a Trellis system is its ability to generate bivariate scatter plots conditioned on one or more variables. For example, we may wish to compare incomes between female and male for each county and condition this relationship on educational attainment. This requires that male and female be assigned their own columns (since they are now treated as separate variables) and that educational attainment be assigned as another column whose values are each levels of educational attainment. We will therefore use `dat2c`.
+One key benefit of a Trellis system is its ability to generate bivariate scatter plots conditioned on one or more variables. For example, we may wish to compare incomes between female and male for each county and condition this relationship on educational attainment. 
+
+To construct these scatterplots, we use a dataset in which male and female incomes occupy separate columns, while educational attainment is represented by a third variable containing the different education levels. We will therefore use `dat2c`.
 
 ```{r fig.height=3, fig.width=8, warning=FALSE, cache=FALSE}
 dat2c$Level <- factor(dat2c$Level, levels = c("All", "NoHS", "HS", "AD", "BD", "Grad" )) 
@@ -153,32 +160,32 @@ Option  | Adds...
 --------|------------
 `"p"`     | Points
 `"l"`     | Lines
-`"b"`     | Both points and lines
-`"o"`     | Both points and lines
-`"r"`     | Regression line
+`"b"`     | Points and lines, with gaps in the lines around points
+`"o"`     | Points and lines, with lines extending through points
+`"r"`     | Fitted linear regression line
 `"g"`     | Reference grid
-`"smooth"`| LOESS fit
-`"spline"`| Cubic spline fit
+`"smooth"`| LOESS smoothing curve
+`"spline"`| Cubic spline smoothing curve
 
-The parameters `pch` and `cex` define the symbol shape and size. The parameter `col.symbol` defines the point color. The parameter `aspect="iso"` sets the aspect ratio in such a way that a unit of measure along x matches that of y, this facilitates income comparison between both sexes since the scales match exactly. The parameter `abline=c(0,1)` generated a 45° line. If median incomes for male and female were identical in each county,  the points would line up along the 45° line. Most points are above the line indicating that male income is greater than female income when aggregated at the county level.
+The parameters `pch` and `cex` define the symbol shape and size. The parameter `col.symbol` defines the point color. The parameter `aspect="iso"` sets the aspect ratio in such a way that a unit of measure along x matches that of y, this facilitates income comparison between both sexes since the scales match exactly. The argument `abline = c(0, 1)` adds a reference line with an intercept of `0` and a slope of `1`. Because `aspect = "iso"` ensures equal scaling along both axes, this reference line appears at a 45° angle. If median incomes for male and female were identical in each county,  the points would line up along the 45° line. Most points fall above the reference line, indicating that male median income generally exceeds female median income across counties.
 
-Note that the point distribution seems skewed. We can warp the values in a `log()` function to help reveal the relationship between male and female income:
+The scatterplots exhibit considerable clustering near the origin, making it difficult to distinguish individual observations. Applying a logarithmic transformation to both income variables spreads out the lower values and makes the relationship between male and female income easier to examine.
 
 ```{r fig.height=3, fig.width=8, warning=FALSE, cache=FALSE}
 xyplot( log(M) ~ log(F) | Level, dat2c, type = c("p","g"), pch=20, cex=0.6,
         col.symbol=rgb(0,0,0,0.1), aspect="iso", abline=c(0,1), layout=c(6,1),
-        xlab="Log of female income ($)", ylab="Log of male income($)")
+        xlab="Log of female income", ylab="Log of male income")
 ```
 
-We can take this a step further. We could condition the relationship in income between male and female on both educational attainment and states or regions. We won't condition the scatterplot on states as this would generate 50 x 6 separate plots, so we will condition the plots on region.
+We can extend this analysis by conditioning the relationship between male and female incomes on both educational attainment and geographic region. We won't condition the scatterplot on states as this would generate 50 x 6 separate plots, so we will condition the plots on region.
 
 
-Note that since the output will consist of 6 (levels) x 4 (regions) we will need to modify the `layout` parameter to `layout=c(6,4)`. We will also stick with the log transformation of income since it seems to do a good job in helping reveal the relationship between both income values.
+Because the plot contains six educational attainment levels and four geographic regions, it requires 24 panels. We therefore specify `layout = c(6, 4)` to arrange the panels in six columns and four rows. We will also keep the log transformation of income since it seems to do a good job in helping reveal the relationship between both income values.
 
 ```{r fig.height=8, fig.width=8, warning=FALSE, cache=FALSE}
-xyplot( M ~ F | Level + Region, dat2c, type = c("p","g"), pch=20, cex=0.6,
+xyplot( log(M) ~ log(F) | Level + Region, dat2c, type = c("p","g"), pch=20, cex=0.6,
         col.symbol=rgb(0,0,0,0.1), aspect="iso", abline=c(0,1), layout=c(6,4),
-        xlab="Log of female income ($)", ylab="Log of male income($)")
+        xlab="Log of female income", ylab="Log of male income")
 ```
 
 ## Customizing trellis plots
@@ -195,12 +202,11 @@ head1<- capture.output(str(trellis.par.get()))
 cat(head1[c(3:5,76,78,99:104)], sep = "\n")
 ```
 
-Each parameter consists of a list of elements. For example, the graphic parameter `fontsize` is made up of two modifiable elements: `text` and `points`. The following figure shows a few of the parameters and their associated graphical element:
+The graphical parameters are organized into named components, each containing settings that control particular elements of a Trellis plot. For example, the `fontsize` component contains two settings: `text` and `points`. The following figure shows a few of the parameters and their associated graphical element:
 
 ![](img/Trellis_anatomy.png)
 
-
-For example, we will modify the Titanic survival barchart by changing the strip background colors, the bar polygon colors, the text size and color and the label size and color as follows:
+For example, we can customize the Titanic survival bar chart by changing the strip background colors, bar colors, text formatting, and axis-label formatting.
 
 ```{r fig.height=3, fig.width=7, cache=FALSE}
 # Define an array of colors. The first array generates unique hues while the 
@@ -229,3 +235,6 @@ barchart(Class ~ Freq | Sex + Age + Survived, data = as.data.frame(Titanic),
 ```
 
 Note the third strip (Yes vs No) with the third background color (`r col.grey[3]`) in the color array `col.grey`.
+::: {.callout-note}
+Changes made using trellis.par.set() affect subsequent lattice plots. To restore the default graphical settings, use trellis.par.set(theme = canonical.theme()).
+:::
