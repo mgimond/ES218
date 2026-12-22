@@ -633,7 +633,7 @@ For additional mathematical symbols and formatting options, consult R's `plotmat
 
 **Color scales** describe how data values are mapped to colors, while **color palettes** describe how the colors themselves are organized.
 
-Color scales can be **continuous**, representing numerical values using smooth gradients, or **discrete**, assigning distinct colors to categories or intervals.
+Color scales can be **continuous**, representing numerical values using smooth gradients, or **discrete**, assigning distinct colors to categories, including numerical values grouped into intervals.
 
 Color palettes can be classified as **sequential**, **diverging**, or **qualitative**: 
 
@@ -736,7 +736,7 @@ ggplot(palettes, aes(x = x, y = y, fill = fill)) +
 
 ```
 
-Most color scale functions have corresponding **color** and **fill** versions. The examples below use `scale_color_*()`, but the equivalent `scale_fill_*()` functions can be used when working with the fill aesthetic.
+Most color scale functions have corresponding **color** and **fill** versions. The following table lists only the `scale_color_*()` functions; their `scale_fill_*()` counterparts can be used when working with the `fill` aesthetic.
 
 ```{r scale_color_functions, echo=FALSE, results='asis'}
 library(kableExtra)
@@ -784,20 +784,114 @@ These scale functions control how data values are mapped to colors. When a color
 + **`color`**  controls the color of lines, points, and the outlines of filled shapes.
 + **`fill`**  controls the interior color of filled objects, such as bars, boxplots, and tiles.
  
-Some point symbols (shapes `21`–`25`) support both aesthetics, allowing their interior (`fill`) and outline (`color`) colors to be controlled separately.
+Some point symbols (shapes `21`–`25`) support both aesthetics, allowing their interior color (`fill`) and outline (`color`) colors to be controlled separately.
 :::
 
-### Sequential and diverging color schemes
+### Continuous color scales
 
-Continuous color schemes are commonly classified as either **sequential** or **divergent**:
+Continuous color scales map numerical values to smooth color gradients. In ggplot2, we can use functions such as s`cale_fill_gradient()` and `scale_fill_gradient2()` to define sequential and diverging color gradients, respectively.
 
- + **Sequential color schemes** use a progression of colors to represent values from low to high. They often transition from lighter to darker colors, sometimes using multiple hues.
- 
- + **Divergent color schemes** use two distinct hues that gradually shift from dark to light, converging at a mid-value. This midpoint often represents a meaningful reference, such as zero or an average.
- 
-Sequential schemes are generally appropriate for values with a natural low-to-high progression, while diverging schemes are useful when differences above and below a reference value are important.
+For example, we can apply a sequential gradient to the income values in our earlier tile plot. The `low` and `high` arguments specify the colors assigned to the lower and higher values, respectively.
 
-#### Sequential color scheme
+```{r fig.height=3, fig.width=4}
+ggplot(dat2c.med, aes(x = Region, y = Level, fill = Income)) + geom_tile() +
+  scale_fill_gradient(low = "bisque", high = "darkred")
+```
+
+To emphasize differences above and below a reference value, we can use a diverging gradient with `scale_fill_gradient2()`. The `low`, `mid`, and `high` arguments specify the colors at the two ends and center of the gradient, while `midpoint` identifies the numerical value associated with the central color.
+
+```{r fig.height=3, fig.width=4}
+ggplot(dat2c.med, aes(x = Region, y = Level, fill = Income)) + geom_tile() +
+  scale_fill_gradient2(low = "darkred", mid = "white",  high = "darkgreen",
+                       midpoint = 35000)
+```
+
+In this example, income values near $35,000 are represented by white, with lower values tending toward dark red and higher values toward dark green.
+
+Other continuous color scales include `scale_fill_distiller()`, which uses interpolated ColorBrewer palettes, and `scale_fill_viridis_c()`, which provides perceptually uniform color gradients.
+
+### Discrete color scales
+
+Discrete color scales assign distinct colors to categories. These colors can be selected from predefined palettes, such as those provided by ColorBrewer, or specified manually. For ordered categories, sequential or diverging palettes can be used to communicate the underlying order.
+
+#### Qualitative palettes
+
+For example, we can use a qualitative ColorBrewer palette to distinguish crop types. The `scale_color_brewer()` function provides access to several predefined palettes, such as `"Dark2"`:
+
+```{r fig.height=2.5, fig.width=4}
+ggplot(dat1l, aes(Year, Yield, color = Crop)) + 
+              geom_line() +
+              guides(color = guide_legend(title = "Crops", reverse = TRUE)) +  
+              scale_color_brewer(palette = "Dark2") 
+```
+
+Colors are assigned to categories according to their factor-level order, or alphabetically if the variable is a character vector.
+
+:::{.callout-note}
+To view the available ColorBrewer palettes, type `RColorBrewer::display.brewer.all()`.
+
+You can limit the output palettes to divergent (`"div"`), sequential (`"seq"`) and qualitative (`"qual"`) types. For example, to list all available qualitative palettes, type:
+
+```{r fig.height=2, echo = 2}
+OP <- par(mar=c(0,3,0,0))
+  RColorBrewer::display.brewer.all(type = "qual")
+par(OP)
+```
+
+:::
+
+#### Manually assigning colors
+
+We can also assign colors manually using `scale_color_manual()`. By supplying a named vector, we can associate specific colors with particular categories, regardless of their factor-level order.
+
+```{r fig.height=2.5, fig.width=4}
+ggplot(dat1l, aes(Year, Yield, color = Crop)) + 
+       geom_line() +
+       scale_color_manual(values = c(
+      "Barley" = "red",
+      "Buckwheat" = "orange",
+      "Maize" = "green",
+      "Oats" = "blue",
+      "Rye" = "yellow"))
+```
+
+#### Sequential palettes for ordered categories
+
+When categories have a meaningful order, a sequential palette can help communicate that order. For example, we can order crop types according to their median yields using `reorder()`, then apply the sequential ColorBrewer palette `"Reds"`:
+
+```{r fig.height=2.5, fig.width=4}
+ggplot(dat1l, aes(Year, Yield, color = reorder(Crop, Yield, median))) + 
+              geom_line() +
+              guides(color = guide_legend(reverse = TRUE)) +  
+              scale_color_brewer(palette = "Reds", name = "Crops") 
+```
+
+The `guides()` function reverses the order of the legend entries, while the `name` argument specifies the legend title
+
+#### Binned color scales
+
+Numerical values can also be represented using discrete color intervals. Unlike categorical scales, which assign colors to categories, binned scales divide a continuous numerical range into intervals and assign a color to each interval.
+
+```{r fig.height=3, fig.width=4}
+ggplot(dat2c.med, aes(x = Region, y = Level, fill = Income)) + geom_tile() +
+  scale_fill_binned(low = "yellow", high = "red",
+                    breaks = c(21000, 28000, 32000, 42000, 53000))
+```
+
+The `breaks` argument specifies the boundaries between color intervals. In this example, the intervals have unequal widths.
+
+By default, the color legend displays intervals as equally sized steps, even when the numerical intervals have different widths. To make the legend reflect the relative widths of the intervals, we can set `even.steps = FALSE` in `guide_colorsteps()`:
+
+```{r fig.height=3, fig.width=4}
+ggplot(dat2c.med, aes(x = Region, y = Level, fill = Income)) + geom_tile() +
+  scale_fill_binned(low = "yellow", high = "red",
+                    breaks = c(21000, 28000, 32000, 42000, 53000),
+                    guide = guide_colorsteps(even.steps = FALSE))
+```
+
+
+
+## Sequential color scheme -----------------------
 
 The `RColorBrewer` package provides a collection of predefined color palettes that can be used in `ggplot2.` These palettes are directly accessible within `ggplot2`, so you do not need to install `RColorBrewer` separately to use them.
 
@@ -943,10 +1037,6 @@ ggplot(dat2c.med, aes(x = Region, y = Level, fill = Income)) + geom_tile() +
                                               show.limits = TRUE))
 ```
 
-
-### Defining individual colors
-
-You can manually define colors in `ggplot2` just as you would in base R. This includes using built-in R color names (retrievable via the `colors()` function), specifying RGB values with the `rgb()` function, or using hexadecimal color codes (e.g., `"#FF0000"` for red and `"#FF5933"` for a shade of orange)
 
 ## Faceting
 
