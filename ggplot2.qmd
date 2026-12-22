@@ -430,9 +430,9 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
          x = NULL , y = NULL)
 ```
 
-### Axes labels
+### Axes ticks and labels
 
-Axis tick marks and their labels can be customized using the `scale_x_continuous()` and `scale_y_continuous()` functions when working with continuous variables. The `breaks` argument specifies the positions of the tick marks, while `labels` specifies the text displayed at those positions. For example:
+Axis tick marks and their labels can be customized using the `scale_x_continuous()` and `scale_y_continuous()` functions when working with continuous variables. The `breaks` argument specifies the positions of the tick marks, while `labels` specifies the text displayed at those positions. These arguments can be used independently or together, as illustrated below.
 
 ```{r fig.height=3, fig.width=4}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
@@ -484,7 +484,7 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
 
 ### Axes limits
 
-The axis range can be set using `xlim()` and `ylim()`. 
+The axis limits can be set using `xlim()` and `ylim()`. 
 
 ```{r fig.height=3, fig.width=4, warning=FALSE}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
@@ -492,7 +492,9 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
        xlim(10000, 75000) + ylim(10000, 75000)
 ```
 
-However, if you are calling the `scale_x_continuous()` and `scale_y_continuous()` functions, you do not need to use `xlim()` and `ylim()`; instead, you can add the `limits =` argument to the aforementioned functions. For example,
+Note that observations falling outside these limits are **excluded** from the plot.
+
+Axis limits can also be specified using the limits argument of `scale_x_continuous()` and `scale_y_continuous()`. This is particularly convenient when customizing other axis properties, such as tick labels.
 
 ```{r fig.height=3, fig.width=4, warning=FALSE}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
@@ -506,7 +508,7 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
 ::: {.callout-note}
 ## Dropping data vs. zooming in
 
-When you set axis limits with `xlim(...)/ylim()`, or `scale_..._continuous(limits = ...)`, `ggplot2` converts any values outside that range to `NA` and **drops them before computing statistics** (such as **regression lines**, **smoothers**, or **boxplots**).
+When you set axis limits with `xlim(...)/ylim()`, or `scale_..._continuous(limits = ...)`, values outside those limits are treated as missing and may be excluded before statistical calculations are performed. As a result, fitted regression lines, smoothing curves, and other statistical summaries may change.
 
 If you only want to **zoom in** on a region of the plot without altering your statistical summaries, use `coord_cartesian()` instead:
 
@@ -525,152 +527,275 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
 ```
 
 + Use `coord_cartesian(xlim = ..., ylim = ...)` when **zooming** in on part of a plot.
-+ Use `xlim()/ylim()` or `scale_..._continuous()`when you intentionally want to **filter** out-of-range values or expand the axis range (for example, to match scales across separate plots).
++ Use `xlim()/ylim()` or `scale_..._continuous(limits = ...)`when you intentionally want to exclude out-of-range values from the plotted statistical calculations. For data analysis, explicitly filtering the dataset is generally preferable.
 :::
-
-
-### Axes breaks
-
-You can explicitly define the breaks with the `breaks` argument. Continuing with the last example, we get:
-
-```{r fig.height=3, fig.width=4, warning=FALSE}
-ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
-       labs(x = "Female income ($)" , y ="Male income ($)") +
-       scale_x_continuous(limit  = c(10000, 75000),
-                          labels = scales::label_comma(),
-                          breaks = c(10000, 30000, 50000, 70000)) +
-       scale_y_continuous(limit  = c(10000, 75000),
-                          labels = scales::label_comma(),
-                          breaks = c(10000, 30000, 50000, 70000))
-```
-
-
-Note that the `breaks` argument can be used in conjunction with other arguments (as shown in this example), or by itself.
 
 ### Axes and data transformations
 
-If you wish to apply a non-linear transformation to either axes (while preserving the *untransformed* axis values) add the `coord_trans()` function as follows:
+We can apply nonlinear transformations to the plot's coordinate system using `coord_transform()`. For example, a logarithmic transformation changes how values are positioned along an axis while retaining axis labels in the original data units.
 
 ```{r fig.height=3, fig.width=4, warning=FALSE}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
-       labs(x = "Female income ($)" , y ="Male income ($)") +
-       coord_trans(x = "log")
+       labs(x = "Female income ($)" , y = "Male income ($)") +
+       coord_transform(x = "log")
 ```
 
-You can also transform the y-axis by specifying the parameter `y=`. The `log` transformation defaults to the natural log. For a log base 10, use `"log10"` instead. For a square root transformation, use `"sqrt"`. For the inverse use `"reciprocal"`.
+The `y` argument can similarly be used to transform the y-axis. Common transformations include `"log"` (natural logarithm), `"log10"` (base-10 logarithm), `"sqrt"` (square root), and `"reciprocal"` (inverse).
 
-Advanced transformations can be called via the `scales` package. For example, to implement the box-cox transformation (with a power of `-0.3`), type:
+Additional transformations are available through the `scales` package. For example, we can apply a Box-Cox transformation (with a power of `-0.3`):
 
 ```{r fig.height=3, fig.width=4, warning=FALSE}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
-       labs(x = "Female income ($)" , y ="Male income ($)") +
-       coord_trans(x = scales::boxcox_trans(-0.3))
+       labs(x = "Female income ($)" , y = "Male income ($)") +
+       coord_transform(x = scales::transform_boxcox(-0.3))
 ```
 
-If the data contains zeros or negative values, some transformations, such as the logarithm, may fail. When the goal is to apply a non-linear scale to the axes without a strong concern for interpretability, a hybrid transformation function like `pseudo_log_trans()` from the `scales` package can be used.
+Alternatively, we can transform an axis scale using functions such as `scale_x_continuous()` or `scale_y_continuous()`, as demonstrated in the following examples.
 
-This function provides a smooth transition between a linear scale for small values (including negatives) and a logarithmic scale for larger values. It takes a key argument, `sigma`, which determines the threshold along the value range where the transformation shifts from linear to logarithmic behavior and thus affects the *speed* of the transition from linear to logarithmic scaling,
+Logarithmic transformations cannot be applied directly to zero or negative values. When a variable contains both positive and negative values, a **pseudo-log transformation** can be useful. This transformation behaves approximately linearly near zero and logarithmically for larger absolute values.
 
-For example, to transform the x-axis (where we center income around its median to generate negative values for this demonstration) and set the transition threshold to `5000`, use the following:
+The `sigma` argument controls the transition between these behaviors and is expressed in the **same units** as the variable being transformed. Smaller values of `sigma` produce a more rapid transition to logarithmic scaling.
+
+For example, we can subtract \$23,000 from female income to introduce negative values, then apply a pseudo-log transformation with `sigma = 5000` (which represents a scale of \$5,000): 
 
 ```{r fig.height=3, fig.width=4, warning=FALSE}
 ggplot(dat2, aes(x = (B20004013 - 23000), y = B20004007)) + geom_point(alpha = 0.3) +
-       labs(x = "Female income ($)" , y ="Male income ($)") +
-      scale_x_continuous(transform = scales::pseudo_log_trans(sigma = 5000))
+       labs(x = "Female income relative to $23,000 ($)" , y = "Male income ($)") +
+      scale_x_continuous(transform = scales::transform_pseudo_log(sigma = 5000))
 ```
 
-Note that when the data contains both negative and positive values, setting `sigma` close to `0` causes the transformation to rapidly shift to a symmetric log scale, thus pulling negative and positive values apart symmetrically. This occurs because smaller sigma values accelerate the transition from a linear to a logarithmic scale.
-
-For example, setting `sigma = 1000` demonstrates this effect, as shown in the following example
+Reducing `sigma` to `1000` produces a more rapid transition to logarithmic scaling, compressing larger positive and negative values more strongly relative to values near zero:
 
 ```{r fig.height=3, fig.width=4, warning=FALSE}
 ggplot(dat2, aes(x = (B20004013 - 23000), y = B20004007)) + geom_point(alpha = 0.3) +
-       labs(x = "Female income ($)" , y ="Male income ($)") +
-       scale_x_continuous(transform = scales::pseudo_log_trans(sigma = 1000))
+       labs(x = "Female income relative to $23,000 ($)" , y = "Male income ($)") +
+       scale_x_continuous(transform = scales::transform_pseudo_log(sigma = 1000))
 ```
 
+Pseudo-log transformations are particularly useful for visualizing variables that contain both positive and negative values with substantially different magnitudes.
 
-Note that any statistical geom (such as the smooth fit) will be applied to the *un-transformed* data. So a linear model may end up looking non-linear after an axis transformation:
+::: {.callout-note}
+## Coordinate vs. scale transformations
+
++ **Coordinate transformations**, implemented using `coord_transform()`, are applied **after** statistical calculations. Consequently, a linear regression fitted to the original data may appear curved when displayed using transformed coordinates.
+
++ **Scale transformations**, implemented using functions such as `scale_x_continuous()` and ``scale_x_continuous()`, are applied **before** statistical calculations. When a transformed scale is used, statistical layers such as `stat_smooth()` operate on the transformed values, potentially producing a different fitted relationship.
+:::
+
+The following example illustrates how a linear regression fitted to the original data appears when the x-axis coordinates are logarithmically transformed:
 
 ```{r fig.height=3, fig.width=4, warning=FALSE}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
        stat_smooth(method = "lm", se = FALSE) +
-       labs(x = "Female income ($)" , y ="Male income ($)") +
-       coord_trans(x = "log")
+       labs(x = "Female income ($)" , y = "Male income ($)") +
+       coord_transform(x = "log")
 ```
 
-If a linear fit is to be applied to the transformed data, a better alternative is to transform the values instead of the axes. The transformation can be done on the original data or it can be implemented in ggplot using the `scale_x_continuous` and `scale_y_continuous` functions.
+If we want to fit a linear regression to the *transformed* values, we can instead apply a scale transformation using `scale_x_continuous()` or `scale_y_continuous()`.
 
 ```{r fig.height=3, fig.width=4, warning=FALSE}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
        stat_smooth(method = "lm", se = FALSE) +
-       labs(x = "Female income ($)" , y ="Male income ($)") +
-       scale_x_continuous(transform = "log", breaks = seq(10000,60000,10000))
+       labs(x = "Female income ($)" , y = "Male income ($)") +
+       scale_x_continuous(transform = "log", breaks = seq(10000, 60000, 10000))
 ```
 
-The `scale_x_continuous` and `scale_y_continuous` functions will accept `scales` transformation parameters--e.g. `scale_x_continuous(transform = scales::boxcox_trans(-0.3))`. Note that the parameter `breaks` is not required but is used here to highlight the transformed nature of the axis.
+In this example, the regression is fitted using the *logarithm* of female income rather than the original income values.
 
 ### Aspect ratio
 
-You can impose an aspect ratio to your plot using the `coord_equal()` function. For example, to set the axes units equal (in length) to one another set `ratio=1`:
+The `coord_equal()` function allows us to control the relative scaling of the x- and y-axes. Setting `ratio = 1` ensures that one unit along the x-axis occupies the same physical distance as one unit along the y-axis. This is particularly useful when comparing variables measured in the same units.
 
 ```{r fig.height=3, fig.width=5}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
        stat_smooth(method = "lm") +
-       labs(x = "Female income ($)" , y ="Male income ($)") +
+       labs(x = "Female income ($)" , y = "Male income ($)") +
        coord_equal(ratio = 1)
 ```
 
+Note that `ratio = 1` does not necessarily produce a square plotting area; it ensures equal scaling of the two axes.
 
 ### Adding mathematical symbols to a plot
 
-You can embed math symbols using `plotmath`'s mathematical expressions by wrapping these expressions in an `expression()` function. For example,
+Mathematical notation can be added to plot titles and axis labels using R's `plotmath` syntax within the `expression()` function. For example, we can display exponents and square roots in axis titles:
 
 ```{r fig.height=3, fig.width=4, warning=FALSE}
-ggplot(dat2, aes(x = B20004013^0.333, y = sqrt(B20004007))) + geom_point(alpha = 0.3) +
+ggplot(dat2, aes(x = B20004013^(1/3), y = sqrt(B20004007))) + geom_point(alpha = 0.3) +
        labs(x = expression( ("Female income") ^ frac(1,3) ) , 
             y = expression( sqrt("Male income") )) 
 ```
 
-To view the full list of mathematical expressions, type `?plotmath` at a command prompt.
+The `expression()` function interprets mathematical notation rather than displaying it as ordinary text. For example, `^` produces a superscript, while `sqrt()` displays a square root symbol.
 
+For additional mathematical symbols and formatting options, consult R's `plotmath` documentation by entering `?plotmath` in the console.
 
 ## Colors
 
-You can customize geom colors using two types of color scales: one for continuous values and another for discrete values (which include unordered categories, ordered factors, and binned ranges). Pay attention to the slight variation in function names, especially when specifying **fill** colors versus regular **color** aesthetics.
+**Color scales** describe how data values are mapped to colors, while **color palettes** describe how the colors themselves are organized.
 
-**Fill** applies to filled objects like bars (`geom_bar()`), boxplots (`geom_boxplot()`), or tiles (`geom_tile()`). **Color** controls the outline or stroke color of shapes and the color of points and lines (e.g., `geom_point()`, `geom_line()`).
+Color scales can be **continuous**, representing numerical values using smooth gradients, or **discrete**, assigning distinct colors to categories or intervals.
 
-- **Continuous color scales**
+Color palettes can be classified as **sequential**, **diverging**, or **qualitative**: 
 
-   * `scale_color_gradient()`: Applies a two-color gradient for mapped **color** aesthetics (e.g., from low to high values).
-   * `scale_fill_gradient()`: Applies a two-color gradient for mapped **fill** aesthetics (used for filled objects like bars and tiles).
-   * `scale_color_gradient2()`: Applies a divergent color gradient for mapped **color** aesthetics using three colors for low, mid, and high values. The mid-color is associated with a defined midpoint.
-   * `scale_fill_gradient2()`: Applies a divergent color gradient for mapped **fill** aesthetics using three colors for low, mid, and high values. The mid-color is associated with a defined midpoint.
-   * `scale_color_distiller()`: Applies a continuous ColorBrewer palette to mapped **color** aesthetics.
-   * `scale_fill_distiller()`: Applies a continuous ColorBrewer palette to mapped **fill** aesthetics.
-   * `scale_color_viridis_c()`: Applies a perceptually uniform, **colorblind-friendly** continuous viridis palette to mapped **color** aesthetics.
-   * `scale_fill_viridis_c()`: Applies a perceptually uniform, **colorblind-friendly** continuous viridis palette to mapped **fill** aesthetics.
++ **Sequential palettes** use an ordered progression of colors to represent increasing or decreasing values.
++ **Diverging palettes** use two contrasting color progressions that meet at a central value, often representing a meaningful reference such as zero or an average.
++ **Qualitative palettes** use distinct colors to distinguish unordered categories without implying a numerical progression.
 
-- **Discrete color scales**
+Sequential and diverging palettes can be used with either continuous or discrete scales, while qualitative palettes are generally used with discrete scales. The following table illustrates these combinations.
 
-   * `scale_color_hue()`: Assigns distinct hues to different categorical groups mapped to **color** aesthetics.
-   * `scale_fill_hue()`: Assigns distinct hues to different categorical groups mapped to **fill** aesthetics.
-   * `scale_color_manual()`: Allows manual specification of colors to different categorical groups mapped to **color** aesthetics.
-   * `scale_fill_manual()`: Allows manual specification of colors to different categorical groups mapped to **fill** aesthetics.
-   * `scale_color_brewer()`: Uses `RColorBrewer` categorical, sequential, or diverging palettes for discrete **color** aesthetics.
-   * `scale_fill_brewer()`: Uses `RColorBrewer` categorical, sequential, or diverging palettes for discrete **fill** aesthetics.
-   * `scale_color_viridis_d()`: Applies a perceptually uniform, **colorblind-friendly** discrete viridis palette to mapped **color** aesthetics.
-   * `scale_fill_viridis_d()`: Applies a perceptually uniform, **colorblind-friendly** discrete viridis palette to mapped **fill** aesthetics.
+```{r color-table, echo=FALSE, fig.width=6, fig.height=1.5}
+library(ggplot2)
 
+# Define palette endpoints
+seq_cols <- c("#FFFFCC", "#006837")
+div_cols <- c("#B2182B", "#F7F7F7", "#2166AC")
+qual_cols <- c("#1B9E77", "#D95F02", "#7570B3",
+               "#E7298A", "#66A61E")
+  
+# Generate colors for each palette
+seq_cont <- colorRampPalette(seq_cols)(100)
+seq_disc <- colorRampPalette(seq_cols)(5) 
 
-### Continuous color schemes
+div_cont <- colorRampPalette(div_cols)(100)
+div_disc <- colorRampPalette(div_cols)(5)
 
-Continuous color schemes can be classified as either **sequential** or **divergent**:
+# Function to construct one color bar
+make_bar <- function(colors, scheme, scale_type) {
+  n <- length(colors)
+  
+  data.frame(
+    x = (seq_len(n) - 0.5) * 100 / n,
+    y = 1,
+    width = 100 / n,
+    fill = colors,
+    Scheme = scheme,
+    Scale = scale_type
+  )
+}
 
- + *Sequential* color schemes transition from a light hue to a darker hue as values increase, typically maintaining the same hue family (e.g., light green to dark green).
+# Combine the five applicable combinations
+palettes <- rbind(
+  make_bar(seq_cont, "Sequential", "Continuous"),
+  make_bar(seq_disc, "Sequential", "Discrete"),
+  make_bar(div_cont, "Diverging", "Continuous"),
+  make_bar(div_disc, "Diverging", "Discrete"),
+  make_bar(qual_cols, "Qualitative", "Discrete")
+)
+
+# Add a placeholder for the non-applicable combination
+na_cell <- data.frame(
+  x = 50,
+  y = 1,
+  label = "Not applicable",
+  Scheme = "Qualitative",
+  Scale = "Continuous"
+)
+
+# Set the order of rows and columns
+palettes$Scheme <- factor(
+  palettes$Scheme,
+  levels = c("Sequential", "Diverging", "Qualitative")
+)
+
+palettes$Scale <- factor(
+  palettes$Scale,
+  levels = c("Continuous", "Discrete")
+)
+
+na_cell$Scheme <- factor(
+  na_cell$Scheme,
+  levels = levels(palettes$Scheme)
+)
+
+na_cell$Scale <- factor(
+  na_cell$Scale,
+  levels = levels(palettes$Scale)
+)
+
+# Generate the figure
+ggplot(palettes, aes(x = x, y = y, fill = fill)) +
+  geom_tile(aes(width = width), height = 1) +
+  geom_text(
+    data = na_cell,
+    aes(x = x, y = y, label = label),
+    inherit.aes = FALSE,
+    size = 4,
+    color = "grey30",
+    fontface = "italic"
+  ) +
+  scale_fill_identity() +
+  facet_grid(Scheme ~ Scale) +
+  scale_x_continuous(limits = c(0, 101), expand = c(0, 0)) +
+  coord_cartesian(ylim = c(0.5, 1.5)) +
+  theme_void() +
+  theme(
+    strip.text = element_text(size = 14, face = "bold", color="grey30"),
+    panel.spacing = grid::unit(0, "lines"),
+    panel.border = element_rect(color = "grey", fill = NA)
+  )
+
+```
+
+Most color scale functions have corresponding **color** and **fill** versions. The examples below use `scale_color_*()`, but the equivalent `scale_fill_*()` functions can be used when working with the fill aesthetic.
+
+```{r scale_color_functions, echo=FALSE, results='asis'}
+library(kableExtra)
+
+check <- "\u2713"
+
+tab <- data.frame(
+  Function = c(
+    "scale_color_gradient()",
+    "scale_color_gradient2()",
+    "scale_color_distiller()",
+    "scale_color_viridis_c()",
+    "scale_color_hue()",
+    "scale_color_manual()",
+    "scale_color_brewer()",
+    "scale_color_viridis_d()"
+  ),
+  Continuous = c(check, check, check, check, "", "", "", ""),
+  Discrete = c("", "", "", "", check, check, check, check),
+  Sequential = c(check, "", check, check, "", check, check, check),
+  Diverging = c("", check, check, "", "", check, check, ""),
+  Qualitative = c("", "", "", "", check, check, check, ""),
+  check.names = FALSE
+)
+
+knitr::kable(
+  tab,
+  format = if (knitr::is_html_output()) "html" else "latex",
+  align = c("l", rep("c", 5)),
+  escape = FALSE
+) |>
+  kable_styling(
+    bootstrap_options = c("condensed", "striped"),
+    full_width = FALSE,
+    font_size = 11,
+    latex_options = "hold_position"
+  )
+```
+
+These scale functions control how data values are mapped to colors. When a color is set directly within a geometry, such as `geom_point(color = "red")`, a color scale is generally unnecessary.
+
+:::{.callout-note}
+## `color` vs `fill` 
  
- + *Divergent* color schemes use two distinct hues that gradually shift from dark to light, converging at a mid-value. This midpoint often represents a meaningful reference, such as zero or an average.
++ **`color`**  controls the color of lines, points, and the outlines of filled shapes.
++ **`fill`**  controls the interior color of filled objects, such as bars, boxplots, and tiles.
+ 
+Some point symbols (shapes `21`–`25`) support both aesthetics, allowing their interior (`fill`) and outline (`color`) colors to be controlled separately.
+:::
+
+### Sequential and diverging color schemes
+
+Continuous color schemes are commonly classified as either **sequential** or **divergent**:
+
+ + **Sequential color schemes** use a progression of colors to represent values from low to high. They often transition from lighter to darker colors, sometimes using multiple hues.
+ 
+ + **Divergent color schemes** use two distinct hues that gradually shift from dark to light, converging at a mid-value. This midpoint often represents a meaningful reference, such as zero or an average.
+ 
+Sequential schemes are generally appropriate for values with a natural low-to-high progression, while diverging schemes are useful when differences above and below a reference value are important.
 
 #### Sequential color scheme
 
