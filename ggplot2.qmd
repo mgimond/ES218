@@ -307,9 +307,9 @@ ggplot(dat2.ct , aes(x = Counties, y = reorder(State, Counties))) +
 
 ### Tile plots (heat maps)
 
-The `geom_tile()` function creates rectangular tiles arranged according to two variables mapped to the x- and y-axes. A third variable can be mapped to the fill aesthetic to control the color of each tile. When tile colors represent numerical values, the resulting graphic is commonly called a heat map.
+The `geom_tile()` function creates rectangular tiles arranged according to two variables mapped to the x- and y-axes. A third variable can be mapped to the `fill` aesthetic to control the color of each tile. When tile colors represent numerical values, the resulting graphic is commonly called a *heat map*.
 
-For example, we can use a tile plot to compare median income across educational attainment levels and geographic regions. We will map Region to the x-axis, Level to the y-axis, and the median income (`Income`) to the `fill` aesthetic.
+For example, we can use a tile plot to compare median income across educational attainment levels and geographic regions. We will map `Region` to the x-axis, `Level` to the y-axis, and the median income (`Income`) to the `fill` aesthetic.
 
 ![](img/ggplot_3.png){width="70%"}
 
@@ -335,7 +335,7 @@ The `scale_fill_gradient()` function defines a continuous color gradient, assign
 
 ### Combining geometries
 
-Geometries can be layered. For example, to overlay a linear regression line onto the data, we can add the `stat_smooth` layer:
+One of the strengths of ggplot2 is its ability to combine multiple graphical layers using the `+` operator. For example, we can overlay a linear regression line on a scatterplot by adding a `stat_smooth()` layer:
 
 ```{r fig.height=3, fig.width=4}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + 
@@ -343,7 +343,7 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) +
   stat_smooth(method = "lm")
 ```
 
-The `stat_smooth` can be used to fit other *lines* such as a loess:
+The `stat_smooth()` function can also fit nonlinear smoothing curves. For example, specifying `method = "loess"` produces a locally estimated smooth curve that follows patterns in the data without assuming a linear relationship.
 
 ```{r fig.height=3, fig.width=4}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + 
@@ -351,7 +351,7 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) +
   stat_smooth(method = "loess")
 ```
 
-The confidence interval can be removed from the smooth geometry by specifying `se = FALSE`.
+By default, `stat_smooth()` displays a shaded confidence interval around the fitted line or curve. To hide this interval, set `se = FALSE`:
 
 ```{r fig.height=3, fig.width=4}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + 
@@ -359,22 +359,26 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) +
   stat_smooth(method = "loess", se = FALSE)
 ```
 
+:::{.callout-note}
+## `stat_smooth()` versus `geom_smooth()`
 
+The `geom_smooth()` function can also be used to generate fitted lines and smoothing curves, producing the same results as `stat_smooth()`. In this course, we will use `stat_smooth()` to emphasize that these curves are computed from the data, rather than directly representing individual observations.
+:::
 
 ### Combining datasets
 
-You can plot multiple datasets (i.e. from separate dataframes) on the same ggplot2 canvas by assigning each geom its own dataset and aesthetics. In the following example, we create two separate data frames: one for barley and another for oats. Each dataset is referenced in a separate `geom_line()` call.
+In ggplot2, individual layers can use different datasets and aesthetic mappings. This allows us to combine observations from multiple data frames in a single plot. For example, we'll create two data frames containing barley and oat yields, respectively, and plot each using a separate `geom_line()` layer.
 
-```{r fig.height=3, fig.width=4}
+```{r fig.height=3, fig.width=3.2}
 grain1 <- select(dat1w, Year, Barley)
 grain2 <- select(dat1w, Year, Oats)
 
 ggplot() +
-  geom_line(data = grain1, aes(Year, Barley), color = "blue", show.legend = TRUE) +
-  geom_line(data = grain2, aes(Year, Oats), color = "red", show.legend = TRUE) 
+  geom_line(data = grain1, aes(Year, Barley), color = "blue") +
+  geom_line(data = grain2, aes(Year, Oats), color = "red") 
 ```
 
-Notice that a legend is not automatically generated since the aesthetics are not specified within `ggplot()`. To include a legend, we must assign a character string to the color argument inside `aes()`. We then use `scale_color_manual()` to map these values to specific colors.
+Notice that no color legend is generated because the colors are specified outside `aes().` To generate a legend, we can instead map the color aesthetic to a category within each `geom_line()` layer. We then use `scale_color_manual()` to assign specific colors to these categories.
 
 ```{r fig.height=3, fig.width=4}
 ggplot() +
@@ -383,9 +387,9 @@ ggplot() +
   scale_color_manual(name = "Grain", values = c("Barley" = "blue", "Oats" = "red"))
 ```
 
-Here, we remove the `color="blue"` and `color="red"` arguments from `geom_line()` and instead specify the color aesthetic within `aes()`.
+Here, `"Barley"` and `"Oats"` are character strings representing categories, rather than variable names. Mapping these strings to color allows ggplot2 to generate a legend.
 
-In this example, barley and oats are stored in separate data frames to illustrate how to plot data from multiple sources. **However, it's generally best to combine variables into a single data frame whenever possible and use aesthetics like `color` to distinguish categories**. This approach simplifies the code and improves readability. The same plot can be generated more efficiently as follows:
+Although separate data frames are useful for demonstrating how layers can reference different datasets, a single long-format data frame is often more convenient when plotting related variables. In this case, we can use the `Crop` variable to distinguish barley and oats, eliminating the need for separate `geom_line()` layers.
 
 ```{r fig.height=3, fig.width=4}
 grains <- filter(dat1l, Crop %in% c("Barley", "Oats"))
@@ -395,23 +399,22 @@ ggplot(grains, aes(Year, Yield, color = Crop)) +
   scale_color_manual(name = "Grain", values = c("Barley" = "blue", "Oats" = "red"))
 ```
 
-&nbsp; 
+## Customizing a ggplot2 graph 
 
-## Tweaking a ggplot2 graph 
-&nbsp;
-  
 ### Plot title 
 
-You can add a plot title using the `labs()` function and its `title` parameter.
+You can add a title to a plot using the title argument of the `labs()` function.
 
 ```{r fig.height=2.5, fig.width=8}
 ggplot(dat2, aes(State)) + geom_bar() + 
   labs(title = "Number of counties by state")
 ```
 
+The `labs()` function can also be used to add subtitles (`subtitle`) and captions (`caption`).
+
 ### Axes titles 
 
-Axes titles can be explicitly defined using the `x` and `y` parameters in `labs()`.
+Axis titles can be explicitly defined using the `x` and `y` arguments of the `labs()` function.
 
 ```{r fig.height=3, fig.width=4}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
@@ -419,7 +422,7 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
          x = "Female income ($)" , y ="Male income ($)")
 ```
 
-To remove axis labels, simply pass `NULL` to the `x` and `y` parameters, e.g.  `xlab(NULL)` and `ylab(NULL)`.
+To remove axis titles, assign `NULL` to the `x` and `y` arguments, e.g.  `xlab(NULL)` and `ylab(NULL)`.
 
 ```{r fig.height=3, fig.width=4}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
@@ -429,7 +432,7 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
 
 ### Axes labels
 
-You can customize an axis' label elements. If you are mapping continuous values along the x and y axes, use  the `scale_x_continuous()` and `scale_y_continuous()` functions. For example, to specify where to place the ticks and the accompanying labels, type:
+Axis tick marks and their labels can be customized using the `scale_x_continuous()` and `scale_y_continuous()` functions when working with continuous variables. The `breaks` argument specifies the positions of the tick marks, while `labels` specifies the text displayed at those positions. For example:
 
 ```{r fig.height=3, fig.width=4}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
@@ -438,7 +441,7 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
                          labels = c("$10,000", "$30,000", "$50,000"))
 ```
 
-If you want to change the label formats whereby the numbers are truncated to a thousandth of their original value, you can make use of `label_number()` from the `scales` package:
+Rather than specifying individual labels, we can use formatting functions from the `scales` package. For example, `label_number()` can display values in thousands by multiplying them by `0.001` and appending the suffix `"k"`:
 
 ```{r fig.height=3, fig.width=4}
 ggplot(dat2, aes(x=B20004013, y=B20004007)) + geom_point(alpha=0.3) +
@@ -449,9 +452,9 @@ ggplot(dat2, aes(x=B20004013, y=B20004007)) + geom_point(alpha=0.3) +
                                                       scale=0.001))
 ```
 
-The `suffix` argument adds `"k"` to the end of the number and the `scale` argument rescales the values by `0.001`.
+This changes only how values are displayed on the axes; the underlying data remain unchanged.
 
-The `scales` package also has a `label_comma()` function that will add commas to large numbers:
+The `scales` package also provides `label_comma()`, which formats numeric labels using thousands separators:
 
 ```{r fig.height=3, fig.width=4}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
@@ -460,7 +463,7 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
         scale_y_continuous(labels = scales::label_comma())
 ```
 
-You can rotate axes labels using the `theme` function.
+Axis tick labels can be rotated using the `theme()` function and its `axis.text.x` or `axis.text.y` arguments.
 
 ```{r fig.height=3, fig.width=4, warning=FALSE}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
@@ -468,9 +471,9 @@ ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
        theme(axis.text.x = element_text(angle = 45, hjust = 1)) 
 ```
 
-The `hjust` argument justifies the values horizontally. Its value ranges from `0` to `1` where `0` is completely left-justified and `1` is  completely right-justified.  Note that the justification is *relative* to the text's orientation and *not* to the axis. So it may be best to first rotate the label values and then to adjust justification based on the plot's look as needed.
+The `hjust` argument controls horizontal text justification, with `0` representing left alignment and `1` representing right alignment. Because justification is relative to the rotated text rather than the plot axes, its effect may not always be intuitive. Adjusting `hjust` after setting the rotation angle can help improve label alignment.
 
-If you want the label values rotated 90&deg; you might also need to justify vertically (relative to the text's orientation) using the `vjust` argument where `0` is completely top-justified and `1` is completely bottom-justified.
+When rotating labels by 90°, we may also need to adjust their vertical justification using `vjust.` Like `hjust`, this argument controls text alignment relative to the text's orientation, so the resulting position depends on the rotation angle.
 
 ```{r fig.height=3, fig.width=4, warning=FALSE}
 ggplot(dat2, aes(x = B20004013, y = B20004007)) + geom_point(alpha = 0.3) +
