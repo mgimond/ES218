@@ -577,7 +577,7 @@ Pseudo-log transformations are particularly useful for visualizing variables tha
 ::: {.callout-note}
 ## Coordinate vs. scale transformations
 
-+ **Coordinate transformations**, implemented using `coord_transform()`, are applied **after** statistical calculations. Consequently, a linear regression fitted to the original data may appear curved when displayed using transformed coordinates.
++ **Coordinate transformations**, implemented using functions like `coord_transform()`, `coord_cartesian()` and `coord_equal()`, are applied **after** statistical calculations. Consequently, a linear regression fitted to the original data may appear curved when displayed using transformed coordinates.
 
 + **Scale transformations**, implemented using functions such as `scale_x_continuous()` and ``scale_x_continuous()`, are applied **before** statistical calculations. When a transformed scale is used, statistical layers such as `stat_smooth()` operate on the transformed values, potentially producing a different fitted relationship.
 :::
@@ -798,7 +798,7 @@ Some point symbols (shapes `21`–`25`) support both aesthetics, allowing their 
 
 ### Continuous color scales
 
-Continuous color scales map numerical values to smooth color gradients. In ggplot2, we can use functions such as s`cale_fill_gradient()` and `scale_fill_gradient2()` to define sequential and diverging color gradients, respectively.
+Continuous color scales map numerical values to smooth color gradients. In ggplot2, we can use functions such as s`cale_fill_gradient()` and `scale_fill_gradient2()` to define **sequential** and **diverging** color gradients, respectively.
 
 For example, we can apply a sequential gradient to the income values in our earlier tile plot. The `low` and `high` arguments specify the colors assigned to the lower and higher values, respectively.
 
@@ -898,209 +898,72 @@ ggplot(dat2c.med, aes(x = Region, y = Level, fill = Income)) + geom_tile() +
                     guide = guide_colorsteps(even.steps = FALSE))
 ```
 
+### Defining individual colors
 
+Colors can be specified in ggplot2 using the same conventions as in base R. These include predefined color names (listed using `colors()`), RGB values generated with `rgb()`, and hexadecimal color codes (e.g., `"#FF0000"` for red or `"#FF5933"` for a shade of orange).
 
-## Sequential color scheme -----------------------
-
-The `RColorBrewer` package provides a collection of predefined color palettes that can be used in `ggplot2.` These palettes are directly accessible within `ggplot2`, so you do not need to install `RColorBrewer` separately to use them.
-
-However, if you want to view the list of available palettes, you will need to install the `RColorBrewer` package.
-
-The following code snippet displays the available sequential color palettes:
-
-```{r fig.height=3, echo = 2}
-OP <- par(mar=c(0,3,0,0))
-  RColorBrewer::display.brewer.all(type = "seq")
-par(OP)
-```
-
-Let's assume that there is an implied order to the crop types. For example, we'll reorder the crop types based on their median yield (this creates an ordered factor from the `Crop` variable). We can then assign Brewer's `Reds` palette to the `Crop` aesthetic. 
-
-```{r fig.height=2.5, fig.width=4}
-ggplot(dat1l, aes(Year, Yield, color = reorder(Crop, Yield, median))) + 
-              geom_line() +
-              guides(color = guide_legend(reverse = TRUE)) +  
-              scale_color_brewer(palette = "Reds", name = "Crops") 
-```
-
-Note that we added a `guides()` function to reverse the legend element order. This function is not needed to generate the sequential colors. We also renamed the legend header via the `name = "Crops"` argument in `scale_color_brewer()`.
-
-If you want to reverse the color scheme, set `direction = -1` in the `scale_color_brewer()` function.
-
-When applying a sequential color scheme to points and lines, the palette's lighter hue may blend with the plot's default grey background. One solution is to slightly darken the background color such as `grey87`,
-
-```{r fig.height=2.5, fig.width=4}
-ggplot(dat1l, aes(Year, Yield, color = reorder(Crop, Yield, median))) + 
-              geom_line() +
-              guides(color = guide_legend(reverse = TRUE)) +  
-              scale_color_brewer(palette = "Reds", name = "Crops") +
-              theme(panel.background = element_rect(fill = 'grey87', color = 'white'))
-```
-
-Alternatively, you can go with a black and white themed background.
-
-```{r fig.height=2.5, fig.width=4}
-ggplot(dat1l, aes(Year, Yield, color = reorder(Crop, Yield, median))) + 
-              geom_line() +
-              guides(color = guide_legend(reverse = TRUE)) +  
-              scale_color_brewer(palette = "Reds", name= "Crops") +
-              theme_bw()
-```
-
-
-If a variable is mapped to the `fill` aesthetic, use the corresponding `..._fill_...` function.
-
-For example, to color the boxplots with shades of red based on the median yield for each crop, use:
-
-```{r fig.height=2.5, fig.width=5.5}
-ggplot(dat1l, aes(reorder(Crop, Yield, median), Yield, fill = reorder(Crop, Yield, median))) +
-              geom_boxplot() +
-              guides(fill = guide_legend(reverse = TRUE)) + 
-              scale_fill_brewer(palette = "Reds", name = "Crops") 
-```
-
-NOTE: This example demonstrates the use of the `fill` aesthetic. However, mapping the same variable to the fill aesthetic multiple times is redundant and should generally be avoided for clarity and efficiency.
-
-The `scale_..._brewer()` functions can only be applied to discrete/binned data. If you are applying a color scheme to a continuous (non-binned) variable, you should use one of the `scale_..._gradient()` functions, instead. For example, to apply a `bisque` to `darkred` gradient to the `Income` variable from an earlier tiled plot, type:
-
-```{r fig.height=3, fig.width=4}
-ggplot(dat2c.med, aes(x = Region, y = Level, fill = Income)) + geom_tile() +
-  scale_fill_gradient(low = "bisque", high = "darkred")
-```
-
-Note that `scale_..._gradient()` can only be used with continuous variables.
-
-#### Divergent color scheme
-
-One of the `scale_..._gradient2()` functions can be used to define the middle and end colors. For example, to create a divergent color scheme that converges to a middle income value of \$35,000, type:
-
-```{r fig.height=3, fig.width=4}
-ggplot(dat2c.med, aes(x = Region, y = Level, fill = Income)) + geom_tile() +
-  scale_fill_gradient2(low = "darkred", mid = "white",  high = "darkgreen",
-                       midpoint = 35000)
-```
-
-In the last two code chunks, we *filled* the bars with colors (note the use of functions with the string `_fill_`). When assigning color to point or line symbols, use the function with the `_color_` string. For example:
-
-### Categorical color schemes
-
-You can apply one of the following `RcolorBrewer` categorical palettes in `ggplot` using one of the `scale_..._brewer()` functions where, here again, `...` is a placeholder for `fill` or `color`.
-
-```{r fig.height=3, echo = 2}
-OP <- par(mar=c(0,3,0,0))
-  RColorBrewer::display.brewer.all(type = "qual")
-par(OP)
-```
-
-For example, to apply the `Dark2` palette to the different crop types, type:
-
-```{r fig.height=2.5, fig.width=4}
-ggplot(dat1l, aes(Year, Yield, color = Crop)) + 
-              geom_line() +
-              guides(color = guide_legend(title = "Crops", reverse = TRUE)) +  
-              scale_color_brewer(palette = "Dark2") 
-```
-
-The color swatches are assigned to the categories in the order they are presented in the variable via its levels (if a factor) or alphabetically.
-
-You can also manually choose your colors via the `scale_..._manual()` functions. For example:
-
-```{r fig.height=2.5, fig.width=4}
-ggplot(dat1l, aes(Year, Yield, color = Crop)) + 
-       geom_line() +
-       scale_color_manual(values = c("red", "orange", "green", "blue", "yellow"))
-```
-
-### Customizing color breaks 
-
-If you want to bin the color swatches using user defined breaks, swap the `scale_fill_gradient` function with the `scale_fill_binned` function. In the examples that follow, we use the `dat2c.med` table that was used to generate a tiled plot earlier in this chapter.
-
-In this example, unequal bin widths are defined for the color map. 
-
-```{r fig.height=3, fig.width=4}
-ggplot(dat2c.med, aes(x = Region, y = Level, fill = Income)) + geom_tile() +
-  scale_fill_binned(low = "yellow", high = "red",
-                    breaks = c(21000, 28000, 32000, 42000, 53000))
-```
-
-Note how the colorbar **does not** reflect the unequal bin widths.
-
-As of `ggplot2` version `3.3`, you can use the `guide_colorsteps` function to control the colorbar's *look*. In the last figure, the breaks are not even, yet the colorbar splits the color swatches into equal length units. Setting the `even.steps` argument to `FALSE` scales the color swatches to match the true interval lengths.
-
-```{r fig.height=3, fig.width=4}
-ggplot(dat2c.med, aes(x = Region, y = Level, fill = Income)) + geom_tile() +
-  scale_fill_binned(low = "yellow", high = "red",
-                    breaks = c(21000, 28000, 32000, 42000, 53000),
-                    guide = guide_colorsteps(even.steps = FALSE))
-```
-
-The `scale_fill_binned` function offers additional control over the legend such as its height (`barheight`), width (`barwidth`) and the display of the minimum and maximum values (`show.limits`).
-
-```{r fig.height=3, fig.width=4}
-ggplot(dat2c.med, aes(x = Region, y = Level, fill = Income)) + geom_tile() +
-  scale_fill_binned(low = "yellow", high = "red",
-                    breaks = c(21000, 28000, 32000, 42000, 53000),
-                    guide = guide_colorsteps(even.steps = FALSE,
-                                              barheight = unit(2.3, "in"),
-                                              barwidth = unit(0.1, "in"),
-                                              show.limits = TRUE))
-```
+These methods are covered in the [defining colors](base_plots.html#defining-colors) section of the *Base Plotting Environment* chapter.
 
 
 ## Faceting
 
-### Wrapping a 1D ribbon of panels: `facet_wrap()`
+**Faceting**, also known as *conditioning*, divides a plot into multiple panels based on the values of one or more variables. In ggplot2, the `facet_wrap()` and `facet_grid()` functions provide two ways to arrange these panels.
 
-Faceting (or conditioning on a variable) can be implemented in `ggplot2` using the `facet_wrap()` function.
+### `facet_wrap()`
+
+The `facet_wrap()` function divides a plot into panels based on the values of one or more variables. The panels are arranged in a sequence that wraps into additional rows or columns as needed.
+
+For example, we can create separate panels for each country in the crop-yield dataset: 
 
 ```{r fig.height=4, fig.width=6}
 ggplot(dat1l2, aes(x = Year, y = Yield, color = Crop)) + geom_line() + 
-       facet_wrap( ~ Country, nrow = 1)
+  facet_wrap( ~ Country, nrow = 1)
 ```
 
-The parameter ` ~ Country` tells ggplot to condition the plots on country. If we wanted the plots to be stacked, we would set `nrow` to `2`. 
+The formula `~ Country` tells ggplot2 to create a separate panel for each country. The `nrow` argument controls the number of rows used to arrange the panels. Here, `nrow = 1` places all panels in a single row; setting `nrow = 2` would arrange them across two rows. 
 
-We can also condition the plots on two variables such as `Crop` and `Country`. (Note that we will also rotate the x-axis labels to prevent overlaps).
+We can also facet by combinations of two variables. For example, the following plot creates a separate panel for each combination of crop type and country. We also rotate the x-axis tick labels to prevent overlapping text.
 
 ```{r fig.height=3, fig.width=8}
-ggplot(dat1l2, aes(x = Year, y=Yield)) + geom_line() +
-    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
-    facet_wrap(Crop ~ Country, nrow = 1)
+ggplot(dat1l2, aes(x = Year, y = Yield)) + geom_line() +
+  facet_wrap(Crop ~ Country, nrow = 1) +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
 ```
 
-#### Wrapping facet headers
-
-If the header names get truncated in the plot header, you can opt to wrap the facet headers using the `label_wrap_gen()` function as an argument value to `labeller`. For example, to wrap the  `United States of America` value, we'll specify the maximum number of characters per line using the `width` argument:
+Long facet labels may extend beyond the available panel width. We can wrap these labels onto multiple lines using `label_wrap_gen()`, with the width argument specifying the approximate maximum number of characters per line.
 
 ```{r fig.height=3, fig.width=8}
-ggplot(dat1l2, aes(x = Year, y=Yield)) + geom_line() +
-  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
-  facet_wrap(Crop ~ Country, nrow = 1, labeller = label_wrap_gen(width = 12))
+ggplot(dat1l2, aes(x = Year, y = Yield)) + geom_line() +
+  facet_wrap(Crop ~ Country, nrow = 1, labeller = label_wrap_gen(width = 12)) +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
 ```
 
+### `facet_grid()`
 
-### Creating a 2D matrix of panels: `facet_grid()`
-
-The above `facet_wrap` example generated unique combinations of the variables `Crop` and `Country`. But such plots are usually best represented in a grid structure where one variable is spread along one axis and the other variable is spread along another axis of the plot layout. This can be easily accomplished using the `facet_grid` function:
+While `facet_wrap()` arranges panels in a sequence, `facet_grid()` organizes them into a two-dimensional grid. This is particularly useful when faceting by two variables, with one defining the rows and the other defining the columns. For example, we can arrange crop types by rows and countries by columns:
 
 ```{r fig.height=4, fig.width=6} 
 ggplot(dat1l2, aes(x = Year, y = Yield)) + geom_line() + 
        facet_grid( Crop ~ Country)
 ```
 
+The formula `Crop ~ Country` tells ggplot2 to assign the crop types to the grid rows and countries to the grid columns.
+
 ::: {.callout-note}
 ## Controlling axis scales across facets
 
-By default, `facet_wrap()` and `facet_grid()` use `scales = "fixed"`, meaning every panel shares the exact same x- and y-axis limits. Fixed scales make it easy to compare **magnitudes across panels** (for example, seeing immediately that `Maize` yields are much higher than `Buckwheat` or `Rye` yields), but they can compress smaller-range panels so much that within-panel trends become hard to read.
+By default, `facet_wrap()` and `facet_grid()` use `scales = "fixed"`, meaning that all panels share the same axis scales. This makes it easier to compare magnitudes across panels, but large differences between groups can make patterns within individual panels difficult to see.
 
-You can let one or both axes vary independently using the `scales` argument:
+The `scales` argument provides several alternatives:
 
-* `scales = "fixed"` *(default)*: Both x and y axes are shared across all panels.
-* `scales = "free_y"`: Each panel gets its own y-axis range, while the x-axis stays shared.
-* `scales = "free_x"`: Each panel gets its own x-axis range, while the y-axis stays shared.
-* `scales = "free"`: Both x and y axes vary across panels.
+* `scales = "fixed"` *(default)*: Both axes use fixed scales.
+* `scales = "free_y"`: The y-axis scales can vary.
+* `scales = "free_x"`: The x-axis scales can vary.
+* `scales = "free"`: Both axes can vary.
 
-For example, setting `scales = "free_y"` on `dat1l2` zooms each crop-country panel to its own yield range so you can clearly see trends within Buckwheat, Oats, and Rye:
+With `facet_wrap()`, free scales can vary independently between panels. With `facet_grid()`, however, x-axis scales are shared within columns and y-axis scales are shared within rows.
+
+For example, setting `scales = "free_y"` allows each crop row to use a different yield range, making trends within lower-yielding crops such as Buckwheat, Oats, and Rye easier to distinguish:
 
 ```{r fig.height=4, fig.width=6}
 ggplot(dat1l2, aes(x = Year, y = Yield)) + geom_line() +
@@ -1109,11 +972,11 @@ ggplot(dat1l2, aes(x = Year, y = Yield)) + geom_line() +
 :::
 
 
-### Faceting by continuous variable
+### Faceting by binned numerical values
 
-In the above examples, we faceted the plots based on categorical variables: `Country` and/or `Crop`. But what if we want to facet the plots based on a continuous variable? For example, we might be interested in comparing male and female incomes across different female income ranges. This requires creating a new categorical field (a factor) that assigns an income group to each row.
+So far, we have faceted plots using categorical variables such as `Country` and `Crop`. We can also facet by ranges of a numerical variable by first dividing its values into intervals (*bins*). For example, we might want to examine the relationship between male and female income across different female income brackets.
 
-We can use the `cut()` function to bin `dat2c$F` (female income) into discrete brackets (here, omitting values above $100,000). By passing the `labels` argument directly to `cut()`, we can assign readable factor level names in the same step instead of keeping R's default interval notation (such as `(0,2.5e+04]`):
+We can use `cut()` to divide female income (`F`) into four brackets. The `breaks` argument defines the interval boundaries, while `labels` assigns descriptive names to the resulting factor levels:
 
 ```{r }
 dat2c$incrng <- cut(dat2c$F,
@@ -1123,9 +986,9 @@ dat2c$incrng <- cut(dat2c$F,
 head(dat2c)
 ```
 
-Notice that breaks has five boundary values, which define four intervals, so labels must supply four names in matching order. By default, `cut()` treats intervals as open on the left and closed on the right—for example, `(0, 25000]` excludes `0` and includes `25000` (if you want to include `0` in the first bin, add `include.lowest = TRUE`).
+The five values supplied to breaks define four intervals, so `labels` must contain four corresponding names. By default, `cut()` creates intervals that **exclude** the lower boundary and **include** the upper boundary. For example, `(0, 25000]` excludes 0 but includes 25,000. To include 0 in the first interval, use `include.lowest = TRUE`.
 
-Because our breaks did not cover values above `100,000` (or `0` and `NA`s) in `dat2c$F`, we end up with a few `NA`s in the `incrng` column:
+Values outside the specified intervals, as well as missing income values, are assigned `NA` in `incrng.` We can inspect the resulting factor levels and missing values using:
 
 ```{r}
 summary(dat2c$incrng)
@@ -1134,64 +997,40 @@ summary(dat2c$incrng)
 We can remove the rows with missing `incrng` values using `dplyr::filter()`:
 
 ```{r}
-dat2c <- filter(dat2c, !is.na(incrng))
-summary(dat2c$incrng)
+dat2c.binned  <- filter(dat2c, !is.na(incrng))
+summary(dat2c.binned $incrng)
 ```
 
 Now we can facet male vs. female scatter plots by income ranges. We will also throw in a best fit line to the plots.
 
 ```{r fig.height=3, fig.width=8, warning=FALSE}
-ggplot(dat2c, aes(x = F, y = M)) + geom_point(alpha = 0.2, shape = 20) +
+ggplot(dat2c.binned, aes(x = F, y = M)) + geom_point(alpha = 0.2, shape = 20) +
        stat_smooth(method = "lm", color = "red") +
        facet_grid( . ~ incrng) 
 ```
 
-One reason to explore data across different ranges of values is to assess whether the relationship between variables stays consistent. In this example, the faceted plot helps us see whether the relationship between male and female income holds across different female income brackets.
+Faceting by numerical intervals allows us to examine how relationships appear across different ranges of values. In this example, we can compare male and female income patterns within different female income brackets. However, because each panel contains a restricted range of female income values, differences between the fitted regression lines should be interpreted cautiously.
 
-## Adding a 45° reference line using  `geom_abline()` 
+## Adding reference lines with  `geom_abline()` 
 
-In this next example, we will add a 45° line using `geom_abline` where the intercept will be set to `0` and the slope to 1. This will help visualize the discrepancy between the batches of values. So if a point lies above the 45° line, then the male's income is greater; if the point lies below the line, then the female's income is greater.
+The `geom_abline()` function adds a straight reference line to a plot using a specified slope and intercept. Reference lines can help assess relationships between variables or highlight deviations from an expected relationship.
 
-To help highlight differences in income, we will make a few changes to the faceted plots. First, we will reduce the y-axis range to \$0-\$150k (this will remove a few points from the data); we will force the x-axis and y-axis units to match  so that a unit of \$50k on the x-axis has the same length as that on the y-axis. We will also reduce the number of x ticks and assign shorthand notation to income values (such as "50k" instead of "50000"). All this can be accomplished by adding the `scale_x_continuous()` function to the stack of ggplot elements.
-
+For example, setting `intercept = 0` and `slope = 1` produces a line representing equal values on the x- and y-axes. In the following example, we use this reference line to compare male and female incomes across educational attainment levels. Points above the line indicate higher male income, while points below indicate higher female income. We also use `coord_equal(ratio = 1)` to ensure equal scaling of the axes, so the reference line appears at a 45° angle. The `xlim` and `ylim` arguments restrict the visible range to $0–$150,000 without excluding observations from the regression calculations.
 
 ```{r fig.height=2.5, fig.width=8, warning=FALSE}
 ggplot(dat2c,  aes(x = F, y = M)) + geom_point(alpha = 0.2, shape = 20, size = 0.8) +  
       stat_smooth(method = "lm", color = "red") + 
-      facet_grid( . ~ incrng) +  
-      coord_equal(ratio = 1, ylim = c(0, 150000)) +  
+      facet_wrap( ~ Level, nrow = 1) +  
+      coord_equal(ratio = 1, ylim = c(0, 150000), xlim = c(0, 150000)) +  
       geom_abline(intercept = 0, slope = 1, color = "grey50") +
       scale_x_continuous(breaks = c(50000, 100000), labels = c("50k", "100k")) 
 ```
 
-Note that we pass `ylim = c(0, 150000)` directly to `coord_equal()` rather than adding `coord_cartesian()`. Because a ggplot2 plot can only use one coordinate system at a time, adding `coord_equal()` after `coord_cartesian()` would overwrite it—and passing `ylim` inside `coord_equal()` still zooms the view without dropping out-of-range data from `stat_smooth()`.
+Related functions include `geom_hline()` and `geom_vline()`, which add horizontal and vertical reference lines, respectively.                                  
 
-Now let's look at the same data but this time conditioned on educational attainment.
+## Exporting ggplot2 graphics
 
-```{r fig.height=3, fig.width=10, warning=FALSE}
-# Plot M vs F by educational attainment except for Level == All
-ggplot(dat2c, aes(x = F, y = M)) + geom_point(alpha = 0.2, shape = 20, size = 0.8) +
-       stat_smooth(method = "lm", color = "red") +
-       facet_grid( . ~ Level) +  
-       coord_equal(ratio = 1, ylim = c(0, 150000)) + 
-       geom_abline(intercept = 0, slope = 1, color = "grey50") +
-       scale_x_continuous(breaks = c(50000, 100000), labels = c("50k", "100k"))
-```
-
-We can also condition the plots on two variables. For example: educational attainment and region.
-
-```{r fig.height=8, fig.width=10, warning= FALSE}
-ggplot(dat2c, aes(x = F, y = M)) + geom_point(alpha = 0.2, shape = 20, size = 0.8) +
-       stat_smooth(method = "lm", color = "red") + 
-       facet_grid( Region ~ Level) +  
-       coord_equal(ratio = 1, ylim = c(0, 150000)) +
-       geom_abline(intercept = 0, slope = 1, color = "grey50") +
-       scale_x_continuous(breaks = c(50000, 100000), labels = c("50k", "100k"))
-```                                        
-
-## Exporting to an image
-
-You can export a `ggplot` figure to an image file using the `ggsave()` function. For example:
+The `ggsave()` function exports a ggplot2 graphic to a file. For example, we can save a plot as a PNG image by specifying the filename and output dimensions:
 
 ```{r}
 p1 <- ggplot(dat1l2, aes(x = Year, y = Yield, color = Crop)) + geom_line() + 
@@ -1210,7 +1049,7 @@ By default, `ggsave()` saves the most recently displayed plot, so assigning the 
 
 `ggsave()` supports both raster (`.png`, `.jpg`, `.tiff`, `.bmp`) and vector (`.pdf`, `.svg`, `.eps`) formats:
 
-   + **Raster formats** (like `.png` and `.jpg`) store the plot as a grid of pixels. Use the `dpi` argument to control resolution: it defaults to `300` (appropriate for most print output), though you can increase it to `600` for high-resolution printing or lower it to `96` for on-screen/web display. Raster formats are also preferable for scatter plots with thousands of points, where vector files can become very large and slow to render.
+   + **Raster formats** (like `.png` and `.jpg`) store the plot as a grid of pixels. Use the `dpi` argument to control resolution: it defaults to `300` (appropriate for most print output). Lower resolutions, such as 96 DPI, may be sufficient for screen display, while higher resolutions, such as 600 DPI, may be useful for high-quality printing. Raster formats are also preferable for scatter plots with thousands of points, where vector files can become very large and slow to render.
 
   + **Vector formats** (like `.pdf` and `.svg`) store shapes and text as geometric instructions rather than pixels, so they remain sharp at any zoom level.
 ::: 
@@ -1233,7 +1072,6 @@ ggsave("fig1.png", plot = p1, width = 6, height = 2, units = "in")
 
 ![](fig1.png)
 
-The `family` argument controls the font type. It does not automatically access all the fonts in your operating system. The three R fonts accessible by default are `"serif"`, `"sans"` and `"mono"`. These are usually mapped to your system's fonts.
+The `family` argument controls the font family. Common generic families include `"serif"`, `"sans"`, and `"mono"`, which are mapped to available system fonts. Additional fonts may be supported depending on the graphics device and operating system. Packages such as `showtext` and `ragg` provide further options for font rendering.
 
-To access other fonts on your operating system, you will need to make use of the `showtext` package. The package is not covered in this tutorial; instead, refer to the package's [website](https://github.com/yixuan/showtext) for instructions on using the package.
 
